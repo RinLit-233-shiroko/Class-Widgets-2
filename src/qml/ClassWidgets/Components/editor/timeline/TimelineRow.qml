@@ -143,7 +143,7 @@ Item {
 
     height: layoutHeight
 
-    Clip {
+    Card {
         anchors.fill: parent
         z: -1
         color: Colors.proxy.cardColor

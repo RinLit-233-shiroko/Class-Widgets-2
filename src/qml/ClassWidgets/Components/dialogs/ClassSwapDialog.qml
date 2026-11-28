@@ -685,10 +685,10 @@ QQW.Window {
         id: pageChooseTarget
         Item {
             id: pageTargetRoot
-            // 精简版 SubjectClip：只保留学科图标与名字，选中时加主导色边框。
+            // 精简版 SubjectCard：只保留学科图标与名字，选中时加主导色边框。
             Component {
                 id: subjectCardComponent
-                Clip {
+                Card {
                     id: subjectCard
                     readonly property string subjectId: modelData && modelData.id
                         ? String(modelData.id) : ""
@@ -711,8 +711,8 @@ QQW.Window {
                             return
                         classSwapWindow.selectSubject(subjectId, subjectName)
                     }
-                    // 选中高亮使用主导色边框：Clip 的 border 别名与 Frame 内部绑定冲突，
-                    // 因此与 SubjectClip 一样用覆盖层实现。
+                    // 选中高亮使用主导色边框：Card 的 border 别名与 Frame 内部绑定冲突，
+                    // 因此与 SubjectCard 一样用覆盖层实现。
                     Rectangle {
                         anchors.fill: parent
                         z: 1
@@ -751,7 +751,7 @@ QQW.Window {
                             color: Colors.proxy.textColor
                         }
                     }
-                    // 与 SubjectClip / ScheduleCourseCard 一致的色彩推导
+                    // 与 SubjectCard / ScheduleCourseCard 一致的色彩推导
                     readonly property bool darkTheme: Theme.currentTheme
                         ? Theme.currentTheme.isDark : false
                     readonly property real surfaceLuminance: darkTheme ? 0.05 : 0.72

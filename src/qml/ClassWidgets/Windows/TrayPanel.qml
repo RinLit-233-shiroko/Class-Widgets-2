@@ -101,7 +101,7 @@ Window {
                 orientation: ListView.Horizontal
                 model: AppCentral.scheduleManager.schedules()
 
-                delegate: ScheduleClip {
+                delegate: ScheduleCard {
                     width: 200
                     filename: modelData.name
                     selected: AppCentral.scheduleManager.currentScheduleName === modelData.name

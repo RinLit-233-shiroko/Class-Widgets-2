@@ -231,7 +231,7 @@ Dialog {
             searchField.text = ""
     }
 
-    // SubjectClip 只回传 subjectId，勾选键仍是课程名称。
+    // SubjectCard 只回传 subjectId，勾选键仍是课程名称。
     function toggleSubject(subjectId) {
         for (var i = 0; i < currentSubjects.length; ++i) {
             if (String(currentSubjects[i].id) === String(subjectId)) {
@@ -445,7 +445,7 @@ Dialog {
 
                         model: root.filteredSubjects
 
-                        delegate: SubjectClip {
+                        delegate: SubjectCard {
                             required property var modelData
 
                             width: subjectsGrid.cellWidth - 8
