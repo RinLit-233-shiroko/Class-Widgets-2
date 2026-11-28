@@ -3847,127 +3847,100 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
 <context>
     <name>ScheduleCard</name>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="105"/>
         <source>Local</source>
-        <translation>உள்ளக</translation>
+        <translation type="vanished">உள்ளக</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="119"/>
         <source>Duplicate</source>
-        <translation>நகல்</translation>
+        <translation type="vanished">நகல்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="126"/>
         <source>Rename</source>
-        <translation>மறுபெயரிடவும்</translation>
+        <translation type="vanished">மறுபெயரிடவும்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="133"/>
         <source>Delete</source>
-        <translation>நீக்கு</translation>
+        <translation type="vanished">நீக்கு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="142"/>
         <source>Export</source>
-        <translation>ஏற்றுமதி</translation>
+        <translation type="vanished">ஏற்றுமதி</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="144"/>
         <source>Export to JSON</source>
-        <translation>சாதொபொகு க்கு ஏற்றுமதி செய்யவும்</translation>
+        <translation type="vanished">சாதொபொகு க்கு ஏற்றுமதி செய்யவும்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="150"/>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="176"/>
         <source>Export Success</source>
-        <translation>ஏற்றுமதி செய்</translation>
+        <translation type="vanished">ஏற்றுமதி செய்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="151"/>
         <source>The schedule has been exported</source>
-        <translation>அட்டவணை ஏற்றுமதி செய்யப்பட்டுள்ளது</translation>
+        <translation type="vanished">அட்டவணை ஏற்றுமதி செய்யப்பட்டுள்ளது</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="158"/>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="184"/>
         <source>Export Failed</source>
-        <translation>ஏற்றுமதி தோல்வியடைந்தது</translation>
+        <translation type="vanished">ஏற்றுமதி தோல்வியடைந்தது</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="159"/>
         <source>Failed to export the schedule. Please change the output directory or send the log file to the developer or community to help us sort it out.</source>
-        <translation>அட்டவணையை ஏற்றுமதி செய்ய முடியவில்லை. வெளியீட்டு கோப்பகத்தை மாற்றவும் அல்லது பதிவுக் கோப்பை உருவாக்குபவர் அல்லது சமூகத்திற்கு அனுப்பவும்.</translation>
+        <translation type="vanished">அட்டவணையை ஏற்றுமதி செய்ய முடியவில்லை. வெளியீட்டு கோப்பகத்தை மாற்றவும் அல்லது பதிவுக் கோப்பை உருவாக்குபவர் அல்லது சமூகத்திற்கு அனுப்பவும்.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="170"/>
         <source>Export to CSES</source>
-        <translation>CSES க்கு ஏற்றுமதி செய்யவும்</translation>
+        <translation type="vanished">CSES க்கு ஏற்றுமதி செய்யவும்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="177"/>
         <source>The schedule has been exported as CSES format</source>
-        <translation>அட்டவணை CSES வடிவமாக ஏற்றுமதி செய்யப்பட்டது</translation>
+        <translation type="vanished">அட்டவணை CSES வடிவமாக ஏற்றுமதி செய்யப்பட்டது</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="185"/>
         <source>Failed to export the schedule as CSES format. Please change the output directory or send the log file to the developer or community to help us sort it out.</source>
-        <translation>அட்டவணையை CSES வடிவமாக ஏற்றுமதி செய்ய முடியவில்லை. வெளியீட்டு கோப்பகத்தை மாற்றவும் அல்லது பதிவுக் கோப்பை உருவாக்குபவர் அல்லது சமூகத்திற்கு அனுப்பவும்.</translation>
+        <translation type="vanished">அட்டவணையை CSES வடிவமாக ஏற்றுமதி செய்ய முடியவில்லை. வெளியீட்டு கோப்பகத்தை மாற்றவும் அல்லது பதிவுக் கோப்பை உருவாக்குபவர் அல்லது சமூகத்திற்கு அனுப்பவும்.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="205"/>
         <source>Rename Schedule</source>
-        <translation>அட்டவணையை மறுபெயரிடவும்</translation>
+        <translation type="vanished">அட்டவணையை மறுபெயரிடவும்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="208"/>
         <source>Rename this schedule</source>
-        <translation>இந்த அட்டவணையை மறுபெயரிடவும்</translation>
+        <translation type="vanished">இந்த அட்டவணையை மறுபெயரிடவும்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="216"/>
         <source>New name ╰(*°▽°*)╯</source>
-        <translation>புதிய பெயர் ╰(*°▽°*)╯</translation>
+        <translation type="vanished">புதிய பெயர் ╰(*°▽°*)╯</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="240"/>
         <source>Cannot be empty (⊙x⊙;)</source>
-        <translation>காலியாக இருக்க முடியாது (⊙x⊙;)</translation>
+        <translation type="vanished">காலியாக இருக்க முடியாது (⊙x⊙;)</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="243"/>
         <source>Cannot duplicate existing name (⊙x⊙;)</source>
-        <translation>ஏற்கனவே உள்ள பெயரை நகலெடுக்க முடியாது (⊙x⊙;)</translation>
+        <translation type="vanished">ஏற்கனவே உள்ள பெயரை நகலெடுக்க முடியாது (⊙x⊙;)</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="245"/>
         <source>Great! That&apos;s it. ヾ(≧▽≦*)o</source>
-        <translation>அருமை! அவ்வளவுதான். ヾ(≧▽≦*)o</translation>
+        <translation type="vanished">அருமை! அவ்வளவுதான். ヾ(≧▽≦*)o</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="270"/>
         <source>Are you sure to delete this schedule?</source>
-        <translation>இந்த அட்டவணையை நிச்சயமாக நீக்கவா?</translation>
+        <translation type="vanished">இந்த அட்டவணையை நிச்சயமாக நீக்கவா?</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="273"/>
         <source>This action cannot be undone.</source>
-        <translation>இந்தச் செயலைச் செயல்தவிர்க்க முடியாது.</translation>
+        <translation type="vanished">இந்தச் செயலைச் செயல்தவிர்க்க முடியாது.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="281"/>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="291"/>
         <source>Failed to delete</source>
-        <translation>நீக்குவதில் தோல்வி</translation>
+        <translation type="vanished">நீக்குவதில் தோல்வி</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="282"/>
         <source>Cannot delete the current schedule. Please switch to another schedule first.</source>
-        <translation>தற்போதைய அட்டவணையை நீக்க முடியாது. முதலில் வேறு அட்டவணைக்கு மாறவும்.</translation>
+        <translation type="vanished">தற்போதைய அட்டவணையை நீக்க முடியாது. முதலில் வேறு அட்டவணைக்கு மாறவும்.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="292"/>
         <source>Please send the log file to the developer or community to help us sort it out.</source>
-        <translation>வரிசைப்படுத்த எங்களுக்கு உதவ, பதிவு கோப்பை உருவாக்குபவர் அல்லது சமூகத்திற்கு அனுப்பவும்.</translation>
+        <translation type="vanished">வரிசைப்படுத்த எங்களுக்கு உதவ, பதிவு கோப்பை உருவாக்குபவர் அல்லது சமூகத்திற்கு அனுப்பவும்.</translation>
     </message>
 </context>
 <context>
@@ -4827,14 +4800,12 @@ If it takes place in another location, such as a sport field, lab, or another cl
 விளையாட்டு மைதானம், ஆய்வகம் அல்லது வேறு வகுப்பறை போன்ற வேறொரு இடத்தில் இது நடந்தால், அதை விட்டுவிடவும்.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/SubjectCard.qml" line="59"/>
         <source>Edit</source>
-        <translation type="unfinished">தொகு</translation>
+        <translation type="obsolete">தொகு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/SubjectCard.qml" line="69"/>
         <source>Remove</source>
-        <translation type="unfinished">அகற்று</translation>
+        <translation type="obsolete">அகற்று</translation>
     </message>
 </context>
 <context>
