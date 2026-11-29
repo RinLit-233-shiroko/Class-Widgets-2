@@ -214,13 +214,45 @@ FluentPage {
             title: qsTr("Fade Widgets Over Text")
             description: qsTr("Detect text under widgets and fade only the widgets covering it. Works with any app, including text inside images.")
 
-            action: Switch {
-                id: textAvoidSwitch
-                enabled: !Configs.isKeyLocked("interactions.hide.text_avoid")
-                    && (typeof TextAvoidance === "undefined"
-                        || !TextAvoidance || TextAvoidance.available)
-                onCheckedChanged: Configs.set("interactions.hide.text_avoid", checked)
-                Component.onCompleted: checked = Configs.data.interactions.hide.text_avoid
+            action: RowLayout {
+                spacing: 12
+
+                // 实验性标识：检测依赖 PrintWindow，部分应用会漏判
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: experimentalContent.implicitWidth + 12
+                    implicitHeight: 20
+                    radius: height / 2
+                    color: Qt.alpha(Theme.currentTheme.colors.systemCriticalColor, 0.1)
+
+                    RowLayout {
+                        id: experimentalContent
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Icon {
+                            size: 12
+                            name: "ic_fluent_warning_20_filled"
+                            color: Theme.currentTheme.colors.systemCriticalColor
+                        }
+
+                        Text {
+                            typography: Typography.Caption
+                            text: qsTr("Experimental")
+                            color: Theme.currentTheme.colors.systemCriticalColor
+                        }
+                    }
+                }
+
+                Switch {
+                    id: textAvoidSwitch
+                    Layout.alignment: Qt.AlignVCenter
+                    enabled: !Configs.isKeyLocked("interactions.hide.text_avoid")
+                        && (typeof TextAvoidance === "undefined"
+                            || !TextAvoidance || TextAvoidance.available)
+                    onCheckedChanged: Configs.set("interactions.hide.text_avoid", checked)
+                    Component.onCompleted: checked = Configs.data.interactions.hide.text_avoid
+                }
             }
 
             SettingItem {
