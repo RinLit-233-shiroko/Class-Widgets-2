@@ -3555,24 +3555,127 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
 <context>
     <name>ScheduleCard</name>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="105"/>
         <source>Local</source>
-        <translation type="obsolete">Local</translation>
+        <translation type="unfinished">Local</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="119"/>
         <source>Duplicate</source>
-        <translation type="obsolete">Duplicare</translation>
+        <translation type="unfinished">Duplicare</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="126"/>
         <source>Rename</source>
-        <translation type="obsolete">Rinomina</translation>
+        <translation type="unfinished">Rinomina</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="133"/>
         <source>Delete</source>
-        <translation type="obsolete">Elimina</translation>
+        <translation type="unfinished">Elimina</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="142"/>
         <source>Export</source>
-        <translation type="obsolete">Esporta</translation>
+        <translation type="unfinished">Esporta</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="144"/>
+        <source>Export to JSON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="150"/>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="176"/>
+        <source>Export Success</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="151"/>
+        <source>The schedule has been exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="158"/>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="184"/>
+        <source>Export Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="159"/>
+        <source>Failed to export the schedule. Please change the output directory or send the log file to the developer or community to help us sort it out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="170"/>
+        <source>Export to CSES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="177"/>
+        <source>The schedule has been exported as CSES format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="185"/>
+        <source>Failed to export the schedule as CSES format. Please change the output directory or send the log file to the developer or community to help us sort it out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="205"/>
+        <source>Rename Schedule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="208"/>
+        <source>Rename this schedule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="216"/>
+        <source>New name ╰(*°▽°*)╯</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="240"/>
+        <source>Cannot be empty (⊙x⊙;)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="243"/>
+        <source>Cannot duplicate existing name (⊙x⊙;)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="245"/>
+        <source>Great! That&apos;s it. ヾ(≧▽≦*)o</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="270"/>
+        <source>Are you sure to delete this schedule?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="273"/>
+        <source>This action cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="281"/>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="291"/>
+        <source>Failed to delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="282"/>
+        <source>Cannot delete the current schedule. Please switch to another schedule first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="292"/>
+        <source>Please send the log file to the developer or community to help us sort it out.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4382,12 +4485,14 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
         <translation type="obsolete">Icona</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/SubjectCard.qml" line="59"/>
         <source>Edit</source>
-        <translation type="obsolete">Modifica</translation>
+        <translation type="unfinished">Modifica</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/SubjectCard.qml" line="69"/>
         <source>Remove</source>
-        <translation type="obsolete">Elimina</translation>
+        <translation type="unfinished">Elimina</translation>
     </message>
 </context>
 <context>

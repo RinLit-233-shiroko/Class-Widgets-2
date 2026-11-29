@@ -4101,100 +4101,127 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
 <context>
     <name>ScheduleCard</name>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="105"/>
         <source>Local</source>
-        <translation type="vanished">本地</translation>
+        <translation>本地</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="119"/>
         <source>Duplicate</source>
-        <translation type="vanished">复制</translation>
+        <translation>复制</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="126"/>
         <source>Rename</source>
-        <translation type="vanished">重命名</translation>
+        <translation>重命名</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="133"/>
         <source>Delete</source>
-        <translation type="vanished">删除</translation>
+        <translation>删除</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="142"/>
         <source>Export</source>
-        <translation type="vanished">导出</translation>
+        <translation>导出</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="144"/>
         <source>Export to JSON</source>
-        <translation type="vanished">导出为JSON</translation>
+        <translation>导出为JSON</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="150"/>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="176"/>
         <source>Export Success</source>
-        <translation type="vanished">导出成功</translation>
+        <translation>导出成功</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="151"/>
         <source>The schedule has been exported</source>
-        <translation type="vanished">课程表已被导出</translation>
+        <translation>课程表已被导出</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="158"/>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="184"/>
         <source>Export Failed</source>
-        <translation type="vanished">导出失败</translation>
+        <translation>导出失败</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="159"/>
         <source>Failed to export the schedule. Please change the output directory or send the log file to the developer or community to help us sort it out.</source>
-        <translation type="vanished">可以尝试更换输出目录，仍未解决请将日志文件发送给开发者或社区帮忙解决。</translation>
+        <translation>可以尝试更换输出目录，仍未解决请将日志文件发送给开发者或社区帮忙解决。</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="170"/>
         <source>Export to CSES</source>
-        <translation type="vanished">导出为 CSES 格式</translation>
+        <translation>导出为 CSES 格式</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="177"/>
         <source>The schedule has been exported as CSES format</source>
-        <translation type="vanished">已将课程表由 CSES 格式导出</translation>
+        <translation>已将课程表由 CSES 格式导出</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="185"/>
         <source>Failed to export the schedule as CSES format. Please change the output directory or send the log file to the developer or community to help us sort it out.</source>
-        <translation type="vanished">可以尝试更换输出目录，仍未解决请将日志文件发送给开发者或社区帮忙解决。</translation>
+        <translation>可以尝试更换输出目录，仍未解决请将日志文件发送给开发者或社区帮忙解决。</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="205"/>
         <source>Rename Schedule</source>
-        <translation type="vanished">重命名课表</translation>
+        <translation>重命名课表</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="208"/>
         <source>Rename this schedule</source>
-        <translation type="vanished">重命名此课表</translation>
+        <translation>重命名此课表</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="216"/>
         <source>New name ╰(*°▽°*)╯</source>
-        <translation type="vanished">新名称 ╰(*°▽°*)╯</translation>
+        <translation>新名称 ╰(*°▽°*)╯</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="240"/>
         <source>Cannot be empty (⊙x⊙;)</source>
-        <translation type="vanished">不能为空 (⊙x⊙;)</translation>
+        <translation>不能为空 (⊙x⊙;)</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="243"/>
         <source>Cannot duplicate existing name (⊙x⊙;)</source>
-        <translation type="vanished">不能重复现有名称 (⊙x⊙;)</translation>
+        <translation>不能重复现有名称 (⊙x⊙;)</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="245"/>
         <source>Great! That&apos;s it. ヾ(≧▽≦*)o</source>
-        <translation type="vanished">太棒了！搞定啦。ヾ(≧▽≦*)o</translation>
+        <translation>太棒了！搞定啦。ヾ(≧▽≦*)o</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="270"/>
         <source>Are you sure to delete this schedule?</source>
-        <translation type="vanished">您确定要删除此课程表吗？</translation>
+        <translation>您确定要删除此课程表吗？</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="273"/>
         <source>This action cannot be undone.</source>
-        <translation type="vanished">此操作不可撤销。</translation>
+        <translation>此操作不可撤销。</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="281"/>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="291"/>
         <source>Failed to delete</source>
-        <translation type="vanished">删除失败</translation>
+        <translation>删除失败</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="282"/>
         <source>Cannot delete the current schedule. Please switch to another schedule first.</source>
-        <translation type="vanished">无法删除当前计划。请先切换到另一个计划。</translation>
+        <translation>无法删除当前计划。请先切换到另一个计划。</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/schedule/ScheduleCard.qml" line="292"/>
         <source>Please send the log file to the developer or community to help us sort it out.</source>
-        <translation type="vanished">请将日志文件发送给开发者或社区，以帮助我们解决问题。</translation>
+        <translation>请将日志文件发送给开发者或社区，以帮助我们解决问题。</translation>
     </message>
 </context>
 <context>
@@ -5136,12 +5163,14 @@ If it takes place in another location, such as a sport field, lab, or another cl
 若在其他场所（如操场、实验室或其他教室）进行，请关闭。</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/SubjectCard.qml" line="59"/>
         <source>Edit</source>
-        <translation type="vanished">编辑</translation>
+        <translation>编辑</translation>
     </message>
     <message>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/SubjectCard.qml" line="69"/>
         <source>Remove</source>
-        <translation type="vanished">移除</translation>
+        <translation>移除</translation>
     </message>
 </context>
 <context>
