@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication
 from loguru import logger
 from pydantic import Field, PrivateAttr
 from PySide6.QtCore import QObject, QTimer, Signal, Property, Slot
+from PySide6.QtQml import QJSValue
 
 from typing import Optional
 
@@ -166,6 +167,18 @@ class ConfigManager(QObject):
         if self.isKeyLocked(key):
             logger.warning(f"Attempt to modify locked config key: {key}. Blocked.")
             return
+
+        # 将QML传入的JS数组显式转成list
+        if isinstance(value, QJSValue):
+            if value.isArray():
+                arr = []
+                length = value.property("length").toInt()
+                for i in range(length):
+                    item = value.property(str(i))
+                    arr.append(item.toVariant())
+                value = arr
+            else:
+                value = value.toVariant()
 
         keys = key.split('.')  # 支持点分层，如 "preferences.current_theme"
         cfg = self._config
