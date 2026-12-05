@@ -562,6 +562,19 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             logger.info("File logging disabled by configuration")
 
     def _on_tray_toggle(self, pos: QPoint) -> None:
+        hide = self.configs.interactions.hide
+        floating = (
+            hide.action == "floating_widget"
+            or self.configs.interactions.tapped_action == "floating_widget"
+        )
+        if (
+            hide.fully_hide
+            and hide.state
+            and not floating
+            and not self.configs.isKeyLocked("interactions.hide.state")
+        ):
+            # 完全隐藏状态下单击托盘图标恢复小组件的显示
+            hide.state = False
         self.togglePanel.emit(pos)
 
     @Slot()
