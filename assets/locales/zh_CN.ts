@@ -7350,64 +7350,102 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation>当前活动</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="26"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="31"/>
         <source>Class</source>
         <translation>课程</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="27"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="33"/>
         <source>Activity</source>
         <translation>活动</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="28"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="35"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="111"/>
         <source>Take a break</source>
         <translation>课间</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="29"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="37"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="125"/>
         <source>Starting soon</source>
         <translation>即将开始</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="30"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="38"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="139"/>
         <source>Nothing right now</source>
         <translation>当前无课程</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="12"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="14"/>
         <source>Display content</source>
         <translation>显示内容</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="13"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="15"/>
         <source>Choose whether to display the custom title, subject, or alternate between both.</source>
         <translation>选择显示自定义标题、主题，或两者交替显示。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="21"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="23"/>
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="22"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="24"/>
         <source>Subject</source>
         <translation>科目</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="23"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="25"/>
         <source>Alternate</source>
         <translation>交替显示</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="44"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="46"/>
         <source>Alternate interval</source>
         <translation>交替频率</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="45"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="47"/>
         <source>Set how often the custom title and subject alternate.</source>
         <translation>设置自定义标题与科目交替显示的频率。</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="72"/>
+        <source>Custom status texts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="105"/>
+        <source>Break text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="106"/>
+        <source>Text shown during a break.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="119"/>
+        <source>Preparation text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="120"/>
+        <source>Text shown when the next activity is about to start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="133"/>
+        <source>Free time text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="134"/>
+        <source>Text shown when there is nothing scheduled.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
