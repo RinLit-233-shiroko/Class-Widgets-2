@@ -2274,7 +2274,7 @@ Please try again later.</source>
     <message>
         <location filename="../../src/qml/ClassWidgets/Components/dialogs/NeverHideCoursesPopup.qml" line="14"/>
         <source>Never Auto-Hide These Courses</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">永不自动隐藏这些课程</translation>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/Components/dialogs/NeverHideCoursesPopup.qml" line="57"/>
