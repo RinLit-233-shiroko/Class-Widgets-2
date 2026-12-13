@@ -41,8 +41,9 @@ PrivilegesRequiredOverridesAllowed=commandline
 OutputDir=..\output
 OutputBaseFilename=ClassWidgets-{#MyAppVersion}-Win-Installer
 SolidCompression=yes
-WizardStyle=modern windows11
+WizardStyle=modern dynamic windows11
 DefaultDialogFontName=Microsoft YaHei
+WizardSmallImageFile=..\assets\images\logo.png
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
