@@ -24,7 +24,7 @@ from PySide6.QtCore import (
     Signal,
     Slot,
 )
-from PySide6.QtGui import QImage
+from PySide6.QtGui import QImage, QRegion
 
 if TYPE_CHECKING:
     from src.core.config.manager import ConfigManager
@@ -42,8 +42,14 @@ SCAN_INTERVAL_SECONDS = 1.0
 RESTORE_MISSES = 1
 # 已淡化组件的强制复检周期
 FORCE_RECHECK_SECONDS = 5.0
-CROP_MARGIN_PX = 12
-MIN_TEXT_CHARS = 2
+# 检测范围：横向取整窗宽，纵向按组件尺寸外扩（带上下限）
+DETECT_MARGIN_RATIO = 0.5
+DETECT_MARGIN_MIN_PX = 32
+DETECT_MARGIN_MAX_PX = 128
+# 遮挡判定：字符数 × 被盖面积占比的阈值
+MIN_COVERED_CHARS = 0.4
+MIN_WORD_COVER_RATIO = 0.1
+MIN_COVER_OVERLAP_PX = 2
 # 内容变化检测：缩略图宽度与平均灰度差阈值
 SIGNATURE_WIDTH = 32
 SIGNATURE_DIFF_THRESHOLD = 2.0
@@ -186,21 +192,53 @@ def _capture_window(
             pass
 
 
+def _detect_margin(length: int) -> int:
+    """按组件边长取外扩量，限制在上下限之间。"""
+    return int(
+        min(
+            DETECT_MARGIN_MAX_PX,
+            max(DETECT_MARGIN_MIN_PX, length * DETECT_MARGIN_RATIO),
+        )
+    )
+
+
 def _crop_bounds(
     image_width: int,
     image_height: int,
     window_rect: tuple[int, int, int, int],
     widget_rect: tuple[int, int, int, int],
-) -> tuple[int, int, int, int] | None:
+) -> tuple[int, int, int, int, tuple[int, int, int, int]] | None:
+    """返回裁剪区与组件在裁剪区内的矩形；横向取整窗宽，避免文字行被截断。"""
     x, y, width, height = widget_rect
     win_left, win_top = window_rect[0], window_rect[1]
-    x0 = max(0, x - win_left - CROP_MARGIN_PX)
-    y0 = max(0, y - win_top - CROP_MARGIN_PX)
-    x1 = min(image_width, x + width - win_left + CROP_MARGIN_PX)
-    y1 = min(image_height, y + height - win_top + CROP_MARGIN_PX)
+    margin_y = _detect_margin(height)
+    x0 = 0
+    y0 = max(0, y - win_top - margin_y)
+    x1 = image_width
+    y1 = min(image_height, y + height - win_top + margin_y)
     if x1 - x0 < 8 or y1 - y0 < 8:
         return None
-    return x0, y0, x1, y1
+    local = (
+        x - win_left,
+        y - win_top - y0,
+        x + width - win_left,
+        y + height - win_top - y0,
+    )
+    return x0, y0, x1, y1, local
+
+
+def _signature_region(
+    crop: QImage, widget_rect: tuple[int, int, int, int]
+) -> QImage:
+    """签名只看组件区域，外扩区的动画不触发 OCR。"""
+    wx0, wy0, wx1, wy1 = widget_rect
+    x0 = max(0, wx0)
+    y0 = max(0, wy0)
+    x1 = min(crop.width(), wx1)
+    y1 = min(crop.height(), wy1)
+    if x1 - x0 < 8 or y1 - y0 < 8:
+        return crop
+    return crop.copy(x0, y0, x1 - x0, y1 - y0)
 
 
 def _image_signature(image: QImage) -> bytes:
@@ -220,23 +258,48 @@ def _signature_changed(previous: bytes | None, current: bytes) -> bool:
     return total / len(current) > SIGNATURE_DIFF_THRESHOLD
 
 
-def _has_text(text: str | None) -> bool:
-    if not text:
+def _has_text_under(
+    boxes: list[tuple[int, int, int, int, int]],
+    widget_rect: tuple[int, int, int, int],
+) -> bool:
+    """按「字符数 × 被盖面积占比」累计，达到阈值才算遮住文字。"""
+    wx0, wy0, wx1, wy1 = widget_rect
+    if wx1 <= wx0 or wy1 <= wy0:
         return False
-    return len(_TEXT_CHAR_RE.findall(text)) >= MIN_TEXT_CHARS
+    covered = 0.0
+    for bx, by, bw, bh, chars in boxes:
+        overlap_x = min(bx + bw, wx1) - max(bx, wx0)
+        overlap_y = min(by + bh, wy1) - max(by, wy0)
+        if overlap_x < MIN_COVER_OVERLAP_PX or overlap_y < MIN_COVER_OVERLAP_PX:
+            continue
+        ratio = (overlap_x * overlap_y) / max(1, bw * bh)
+        if ratio < MIN_WORD_COVER_RATIO:
+            continue
+        covered += chars * ratio
+        if covered >= MIN_COVERED_CHARS:
+            return True
+    return False
 
 
-def _sample_points(rect: tuple[int, int, int, int]) -> list[tuple[int, int]]:
+def _visible_areas(
+    rect: tuple[int, int, int, int],
+    windows: list[tuple[int, tuple[int, int, int, int]]],
+) -> dict[int, int]:
+    """按 Z 序计算每个窗口在组件矩形内仍可见的面积。"""
     x, y, width, height = rect
-    xs = (x + width * 0.5, x + width * 0.25, x + width * 0.75)
-    ys = (y + height * 0.5, y + height * 0.25, y + height * 0.75)
-    points = [(int(xs[0]), int(ys[0]))]
-    for px in xs:
-        for py in ys:
-            point = (int(px), int(py))
-            if point not in points:
-                points.append(point)
-    return points
+    if width <= 0 or height <= 0:
+        return {}
+    remaining = QRegion(QRect(x, y, width, height))
+    areas: dict[int, int] = {}
+    for hwnd, (left, top, right, bottom) in windows:
+        if remaining.isEmpty():
+            break
+        window_region = QRegion(QRect(left, top, right - left, bottom - top))
+        visible = remaining.intersected(window_region)
+        if not visible.isEmpty():
+            areas[hwnd] = sum(r.width() * r.height() for r in visible)
+            remaining = remaining.subtracted(window_region)
+    return areas
 
 
 def _create_ocr_engine():
@@ -349,18 +412,14 @@ class _ScanWorker(QThread):
         windows = _collect_windows(os.getpid())
         assigned: dict[str, int | None] = {}
         for instance_id, rect in rects.items():
-            counts: dict[int | None, int] = {}
-            for px, py in _sample_points(rect):
-                hwnd = None
-                for candidate, window_rect in windows:
-                    if (
-                        window_rect[0] <= px < window_rect[2]
-                        and window_rect[1] <= py < window_rect[3]
-                    ):
-                        hwnd = candidate
-                        break
-                counts[hwnd] = counts.get(hwnd, 0) + 1
-            assigned[instance_id] = max(counts, key=counts.get) if counts else None
+            # 选组件下方可见面积最大的窗口
+            best_hwnd = None
+            best_area = 0
+            for hwnd, area in _visible_areas(rect, windows).items():
+                if area > best_area:
+                    best_hwnd = hwnd
+                    best_area = area
+            assigned[instance_id] = best_hwnd
 
         rect_by_hwnd = {hwnd: rect for hwnd, rect in windows}
         by_hwnd: dict[int | None, list[str]] = {}
@@ -375,42 +434,68 @@ class _ScanWorker(QThread):
                 continue
             window_rect = rect_by_hwnd.get(hwnd)
             image = _capture_window(hwnd, window_rect) if window_rect else None
-            for instance_id in instance_ids:
-                # 抓图失败时保持上一轮状态，避免闪烁
-                if image is None:
+
+            # 纵向重叠的组件合并成一条横带，共用一次裁剪和 OCR
+            band_items: list[tuple[int, int, str, tuple[int, int, int, int]]] = []
+            if image is not None:
+                for instance_id in instance_ids:
+                    bounds = _crop_bounds(
+                        image.width(), image.height(), window_rect, rects[instance_id]
+                    )
+                    if bounds is None:
+                        continue
+                    _x0, y0, _x1, y1, local = bounds
+                    band_items.append((y0, y1, instance_id, local))
+
+            bands: list[list] = []
+            for y0, y1, instance_id, local in sorted(
+                band_items, key=lambda item: item[0]
+            ):
+                if bands and y0 <= bands[-1][1]:
+                    bands[-1][1] = max(bands[-1][1], y1)
+                    bands[-1][2].append((y0, instance_id, local))
+                else:
+                    bands.append([y0, y1, [(y0, instance_id, local)]])
+
+            for band_y0, band_y1, members in bands:
+                crop = image.copy(0, band_y0, image.width(), band_y1 - band_y0)
+                pending: list[
+                    tuple[str, tuple[int, int, int, int], bytes]
+                ] = []
+                for item_y0, instance_id, local in members:
+                    # 组件矩形换算到合并后横带的坐标系
+                    offset = item_y0 - band_y0
+                    local = (local[0], local[1] + offset, local[2], local[3] + offset)
+                    signature = _image_signature(_signature_region(crop, local))
+                    cached = self._cache.get(instance_id)
+                    # 已淡化组件定期强制复检，避免卡在淡化态
+                    force_recheck = (
+                        self._state.get(instance_id, False)
+                        and now - self._last_ocr.get(instance_id, 0.0)
+                        >= FORCE_RECHECK_SECONDS
+                    )
+                    if (
+                        cached
+                        and cached[0] == hwnd
+                        and not _signature_changed(cached[1], signature)
+                        and not force_recheck
+                    ):
+                        results[instance_id] = cached[2]
+                        continue
+                    pending.append((instance_id, local, signature))
+                if not pending:
                     continue
-                bounds = _crop_bounds(
-                    image.width(), image.height(), window_rect, rects[instance_id]
-                )
-                if bounds is None:
-                    continue
-                x0, y0, x1, y1 = bounds
-                crop = image.copy(x0, y0, x1 - x0, y1 - y0)
-                signature = _image_signature(crop)
-                cached = self._cache.get(instance_id)
-                # 已淡化组件定期强制复检，避免卡在淡化态
-                force_recheck = (
-                    self._state.get(instance_id, False)
-                    and now - self._last_ocr.get(instance_id, 0.0)
-                    >= FORCE_RECHECK_SECONDS
-                )
-                if (
-                    cached
-                    and cached[0] == hwnd
-                    and not _signature_changed(cached[1], signature)
-                    and not force_recheck
-                ):
-                    results[instance_id] = cached[2]
-                    continue
+                # OCR 失败时沿用上一轮状态，避免闪烁
                 try:
-                    text = self._loop.run_until_complete(self._recognize(crop))
+                    boxes = self._loop.run_until_complete(self._recognize(crop))
                 except Exception as exc:  # noqa: BLE001
                     logger.debug("Text avoidance OCR failed: {}", exc)
                     continue
-                occluded = _has_text(text)
-                self._cache[instance_id] = (hwnd, signature, occluded)
-                self._last_ocr[instance_id] = now
-                results[instance_id] = occluded
+                for instance_id, local, signature in pending:
+                    occluded = _has_text_under(boxes, local)
+                    self._cache[instance_id] = (hwnd, signature, occluded)
+                    self._last_ocr[instance_id] = now
+                    results[instance_id] = occluded
 
         final: dict[str, bool] = {}
         for instance_id in rects:
@@ -451,7 +536,9 @@ class _ScanWorker(QThread):
                     store.pop(instance_id, None)
         self._emit(final)
 
-    async def _recognize(self, image: QImage) -> str:
+    async def _recognize(
+        self, image: QImage
+    ) -> list[tuple[int, int, int, int, int]]:
         from winrt.windows.graphics.imaging import BitmapDecoder
         from winrt.windows.storage.streams import (
             DataWriter,
@@ -471,7 +558,23 @@ class _ScanWorker(QThread):
         decoder = await BitmapDecoder.create_async(stream)
         bitmap = await decoder.get_software_bitmap_async()
         result = await self._engine.recognize_async(bitmap)
-        return result.text
+        boxes: list[tuple[int, int, int, int, int]] = []
+        for line in result.lines:
+            for word in line.words:
+                rect = word.bounding_rect
+                chars = len(_TEXT_CHAR_RE.findall(word.text or ""))
+                if chars <= 0 or rect.width <= 0 or rect.height <= 0:
+                    continue
+                boxes.append(
+                    (
+                        int(rect.x),
+                        int(rect.y),
+                        max(1, int(rect.width)),
+                        max(1, int(rect.height)),
+                        chars,
+                    )
+                )
+        return boxes
 
 
 class TextAvoidanceDetector(QObject):
