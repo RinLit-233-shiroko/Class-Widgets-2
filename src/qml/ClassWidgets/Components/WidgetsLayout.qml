@@ -25,7 +25,8 @@ Item {
     property real viewportHeight: 4096
 
     readonly property alias count: listView.count
-    readonly property real contentWidth: listView.contentWidth
+    // 可视内容宽度（不含最右侧小组件的尾随间距）
+    property real contentWidth: 0
     property real contentHeight: 0
 
     width: contentWidth
@@ -37,6 +38,19 @@ Item {
     signal editRequested()
     signal menuVisibilityChanged(bool visible)
     signal widgetTapped()
+
+    // delegate 宽度含尾随间距，减去最右可见项的尾随部分
+    function refreshContentWidth() {
+        var trailing = 0
+        for (var i = 0; i < listView.count; ++i) {
+            var it = listView.itemAtIndex(i)
+            if (!it || it.growFactor <= 0)
+                continue
+            trailing = it.width
+                - (it.naturalWidth * it.growFactor + it.naturalWidth) / 2
+        }
+        contentWidth = Math.max(0, listView.contentWidth - trailing)
+    }
 
     // 遍历 delegate 求最大高度。水平 ListView 不负责纵向布局，
     // 必须自己算，否则容器高度为 0、外层按钮会压在小组件上。
@@ -154,10 +168,14 @@ Item {
         }
 
         onContentWidthChanged: {
+            layoutRoot.refreshContentWidth()
             layoutRoot.notifyGeometry()
             layoutRoot.refreshContentHeight()
         }
-        onCountChanged: layoutRoot.refreshContentHeight()
+        onCountChanged: {
+            layoutRoot.refreshContentWidth()
+            layoutRoot.refreshContentHeight()
+        }
     }
 
     WidgetSettingsDialog {
@@ -165,5 +183,8 @@ Item {
         id: settingsDialogInstance
     }
 
-    Component.onCompleted: refreshContentHeight()
+    Component.onCompleted: {
+        refreshContentWidth()
+        refreshContentHeight()
+    }
 }
