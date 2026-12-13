@@ -4379,23 +4379,23 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="468"/>
-        <location filename="../../src/core/schedule/runtime.py" line="478"/>
+        <location filename="../../src/core/schedule/runtime.py" line="472"/>
+        <location filename="../../src/core/schedule/runtime.py" line="482"/>
         <source>Coming up: {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="472"/>
+        <location filename="../../src/core/schedule/runtime.py" line="476"/>
         <source>Coming up: {} at {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="474"/>
+        <location filename="../../src/core/schedule/runtime.py" line="478"/>
         <source>Coming up: {} (Off-site)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="486"/>
+        <location filename="../../src/core/schedule/runtime.py" line="490"/>
         <source>Preparation Bell</source>
         <translation type="unfinished">預備鈴</translation>
     </message>

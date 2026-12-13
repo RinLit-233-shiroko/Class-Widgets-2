@@ -4331,23 +4331,23 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
         <translation>தற்போதைய நிலை: {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="468"/>
-        <location filename="../../src/core/schedule/runtime.py" line="478"/>
+        <location filename="../../src/core/schedule/runtime.py" line="472"/>
+        <location filename="../../src/core/schedule/runtime.py" line="482"/>
         <source>Coming up: {}</source>
         <translation>வரவிருக்கிறது: {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="472"/>
+        <location filename="../../src/core/schedule/runtime.py" line="476"/>
         <source>Coming up: {} at {}</source>
         <translation>வரவிருக்கிறது: {} மணிக்கு {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="474"/>
+        <location filename="../../src/core/schedule/runtime.py" line="478"/>
         <source>Coming up: {} (Off-site)</source>
         <translation>வரவிருக்கிறது: {} (ஆஃப்-சைட்)</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="486"/>
+        <location filename="../../src/core/schedule/runtime.py" line="490"/>
         <source>Preparation Bell</source>
         <translation>தயாரிப்பு மணி</translation>
     </message>
