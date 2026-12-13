@@ -258,12 +258,12 @@ Your settings and schedule are kept.</source>
 <context>
     <name>AppCentral</name>
     <message>
-        <location filename="../../src/core/central.py" line="729"/>
+        <location filename="../../src/core/central.py" line="716"/>
         <source>Safe mode</source>
         <translation>安全模式</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="733"/>
+        <location filename="../../src/core/central.py" line="720"/>
         <source>Class Widgets started in safe mode. Third-party plugins and themes were skipped; your settings and schedule are used as usual.</source>
         <translation>Class Widgets 已在安全模式下启动。第三方插件和主题没有被加载，你的设置和课表可以照常使用。</translation>
     </message>
@@ -580,7 +580,7 @@ Do you want to continue using them, or discard and restore the original schedule
         <translation type="vanished">默认</translation>
     </message>
     <message>
-        <location filename="../../src/core/config/model.py" line="232"/>
+        <location filename="../../src/core/config/model.py" line="231"/>
         <source>New Schedule 1</source>
         <translation>新课程表 1</translation>
     </message>
@@ -2080,27 +2080,22 @@ Please try again later.</source>
         <translation>选择触发时小组件隐藏或触发隐藏规则</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="160"/>
-        <source>Hide completely</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="195"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="187"/>
         <source>Never Auto-Hide These Courses</source>
         <translation>永不自动隐藏这些课程</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="196"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="188"/>
         <source>Pick courses from your schedules. They will never be auto-hidden, whether triggered by class time, maximized windows or fullscreen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="201"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="193"/>
         <source>Select Courses (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="202"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="194"/>
         <source>Select Courses</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2165,19 +2160,19 @@ Please try again later.</source>
         <translation>浮窗</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="168"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="160"/>
         <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="132"/>
         <source>Hide when in class</source>
         <translation>在课堂中隐藏</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="175"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="167"/>
         <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="139"/>
         <source>Hide when a window is maximized</source>
         <translation>窗口最大化时隐藏</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="182"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="174"/>
         <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="146"/>
         <source>Hide when a window enters fullscreen</source>
         <translation>窗口进入全屏时隐藏</translation>
@@ -5940,12 +5935,12 @@ Class Widgets has restored the default theme.</source>
         <translation>全部星期</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="718"/>
+        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="708"/>
         <source>Conflict with existing schedule</source>
         <translation>与现有课表冲突</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="719"/>
+        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="709"/>
         <source>This time overlaps with an existing schedule (%1 – %2)</source>
         <translation>此时间段与现有课表（%1 – %2）重叠</translation>
     </message>
@@ -5954,12 +5949,12 @@ Class Widgets has restored the default theme.</source>
         <translation type="vanished">全部</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/timeline/TimelineOverview.qml" line="156"/>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/timeline/TimelineOverview.qml" line="173"/>
         <source>By Week</source>
         <translation>按周</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/editor/timeline/TimelineOverview.qml" line="124"/>
+        <location filename="../../src/qml/ClassWidgets/Components/editor/timeline/TimelineOverview.qml" line="141"/>
         <source>By Date</source>
         <translation>按日期</translation>
     </message>
@@ -5986,12 +5981,12 @@ Class Widgets has restored the default theme.</source>
         <translation type="vanished">所有工作日</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="964"/>
+        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="943"/>
         <source>Delete timeline?</source>
         <translation>删除时间线？</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="968"/>
+        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="947"/>
         <source>This timeline and all its activities will be removed. This action cannot be undone.</source>
         <translation>此时间线及其所有活动将被删除。此操作无法撤销。</translation>
     </message>
@@ -6024,7 +6019,7 @@ Class Widgets has restored the default theme.</source>
         <translation type="vanished">周</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="953"/>
+        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="932"/>
         <source>Failed to set start date or max week cycle.</source>
         <translation>设置开学日期或最大周循环失败。</translation>
     </message>
@@ -6041,7 +6036,7 @@ Class Widgets has restored the default theme.</source>
         <translation type="vanished">多周循环上限：</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="952"/>
+        <location filename="../../src/qml/ClassWidgets/pages/editor/Timeline.qml" line="931"/>
         <source>Failed</source>
         <translation>失败</translation>
     </message>
@@ -7315,7 +7310,7 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation type="vanished">小组件编辑界面</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="248"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="246"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
