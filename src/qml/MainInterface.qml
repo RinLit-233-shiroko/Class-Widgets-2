@@ -43,8 +43,7 @@ QQW.Window {
     property alias editMode: widgetsLoader.editMode
     property bool mouseHovered: false
     property bool isFloatingMode: Configs.data.interactions.hide.state
-        && (Configs.data.interactions.tapped_action === "floating_widget"
-            || Configs.data.interactions.hide.action === "floating_widget")
+        && Configs.data.interactions.hide.last_action === "floating_widget"
 
     onMouseHoveredChanged: {
         root.flags = mouseHovered
@@ -108,9 +107,14 @@ QQW.Window {
             if (Configs.data.interactions.tapped_action === "mini_mode") {
                 if (!Configs.isKeyLocked("preferences.mini_mode"))
                     Configs.set("preferences.mini_mode", !Configs.data.preferences.mini_mode)
-            } else if (!Configs.isKeyLocked("interactions.hide.state")) {
-                Configs.set("interactions.hide.state", !Configs.data.interactions.hide.state)
+                return
             }
+            if (Configs.isKeyLocked("interactions.hide.state"))
+                return
+            const willHide = !Configs.data.interactions.hide.state
+            if (willHide)
+                Configs.set("interactions.hide.last_action", Configs.data.interactions.tapped_action)
+            Configs.set("interactions.hide.state", willHide)
         }
 
         TapHandler {

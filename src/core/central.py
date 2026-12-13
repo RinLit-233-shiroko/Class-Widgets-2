@@ -563,10 +563,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
 
     def _on_tray_toggle(self, pos: QPoint) -> None:
         hide = self.configs.interactions.hide
-        floating = (
-            hide.action == "floating_widget"
-            or self.configs.interactions.tapped_action == "floating_widget"
-        )
+        floating = hide.last_action == "floating_widget"
         if (
             hide.fully_hide
             and hide.state

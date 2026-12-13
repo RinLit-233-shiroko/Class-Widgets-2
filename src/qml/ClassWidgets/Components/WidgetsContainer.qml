@@ -18,8 +18,7 @@ Item {
     property bool menuVisible: false
     property bool hide: Configs.data.interactions.hide.state
     property bool floatingMode: hide
-        && (Configs.data.interactions.tapped_action === "floating_widget"
-            || Configs.data.interactions.hide.action === "floating_widget")
+        && Configs.data.interactions.hide.last_action === "floating_widget"
     property bool fullyHide: Configs.data.interactions.hide.fully_hide
     property var preferences: Configs.data.preferences
 
