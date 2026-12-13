@@ -377,6 +377,10 @@ class AppCentral(QObject):  # Class Widgets 的中枢
     def classSwapManager(self):  # 换课管理器
         return self._class_swap_manager
 
+    @Property(QObject, notify=initialized)
+    def textAvoidance(self):  # 防挡文字检测器
+        return self.widgets_window.text_avoidance
+
     @Property(QObject, notify=updated)
     def scheduleManager(self):  # 课程表管理器
         return self.schedule_manager

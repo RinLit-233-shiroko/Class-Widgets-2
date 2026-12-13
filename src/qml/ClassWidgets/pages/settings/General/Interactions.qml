@@ -204,9 +204,105 @@ FluentPage {
                 onClicked: exemptPopup.open()
             }
         }
+
+        SettingExpander {
+            id: textAvoidExpander
+            Layout.fillWidth: true
+            visible: Qt.platform.os === "windows"
+            icon.name: "ic_fluent_text_case_title_20_regular"
+            title: qsTr("Fade Widgets Over Text")
+            description: qsTr("Detect text under widgets and fade only the widgets covering it. Works with any app, including text inside images.")
+
+            action: RowLayout {
+                spacing: 12
+
+                // 实验性功能标识
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: experimentalContent.implicitWidth + 12
+                    implicitHeight: 20
+                    radius: height / 2
+                    color: Qt.alpha(Theme.currentTheme.colors.systemCriticalColor, 0.1)
+
+                    RowLayout {
+                        id: experimentalContent
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Icon {
+                            size: 12
+                            name: "ic_fluent_warning_20_filled"
+                            color: Theme.currentTheme.colors.systemCriticalColor
+                        }
+
+                        Text {
+                            typography: Typography.Caption
+                            text: qsTr("Experimental")
+                            color: Theme.currentTheme.colors.systemCriticalColor
+                        }
+                    }
+                }
+
+                Switch {
+                    id: textAvoidSwitch
+                    Layout.alignment: Qt.AlignVCenter
+                    enabled: !Configs.isKeyLocked("interactions.hide.text_avoid")
+                        && (!AppCentral.textAvoidance || AppCentral.textAvoidance.available)
+                    onCheckedChanged: Configs.set("interactions.hide.text_avoid", checked)
+                    Component.onCompleted: checked = Configs.data.interactions.hide.text_avoid
+                }
+            }
+
+            SettingItem {
+                title: qsTr("Opacity over text")
+                description: qsTr("This opacity is applied only while text is underneath a widget")
+                enabled: textAvoidSwitch.checked
+
+                RowLayout {
+                    spacing: 8
+
+                    Text {
+                        Layout.alignment: Qt.AlignVCenter
+                        text: Math.round(textAvoidOpacitySlider.value * 100) + "%"
+                    }
+                    Slider {
+                        id: textAvoidOpacitySlider
+                        Layout.preferredWidth: 160
+                        Layout.alignment: Qt.AlignVCenter
+                        from: 0.05
+                        to: 0.9
+                        stepSize: 0.05
+                        value: Configs.data.interactions.hide.text_avoid_opacity
+                        enabled: !Configs.isKeyLocked("interactions.hide.text_avoid_opacity")
+                        toolTip.text: Math.round(value * 100) + "%"
+                        // 拖动中不写配置，停顿后再提交
+                        onValueChanged: if (!pressed)
+                            textAvoidOpacityCommit.restart()
+                        onPressedChanged: if (!pressed)
+                            textAvoidOpacityCommit.restart()
+                    }
+                }
+            }
+
+            SettingItem {
+                visible: AppCentral.textAvoidance && !AppCentral.textAvoidance.available
+                description: qsTr("Text recognition is unavailable on this system.")
+            }
+        }
     }
 
     NeverHideCoursesPopup {
         id: exemptPopup
+    }
+
+    Timer {
+        id: textAvoidOpacityCommit
+        interval: 200
+        onTriggered: {
+            if (Configs.data.interactions.hide.text_avoid_opacity
+                    !== textAvoidOpacitySlider.value)
+                Configs.set("interactions.hide.text_avoid_opacity",
+                            textAvoidOpacitySlider.value)
+        }
     }
 }
