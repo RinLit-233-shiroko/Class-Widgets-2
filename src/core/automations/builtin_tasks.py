@@ -126,6 +126,9 @@ class AutoHideTask(AutomationTask):
             # if not self.app_central.configs.isKeyLocked("preferences.mini_mode"):
             self.app_central.configs.preferences.mini_mode = state
         elif action in (TapAction.HIDE, TapAction.FLOATING_WIDGET):
+            if state:
+                # 记录实际隐藏行为，展示层据此决定是否浮窗
+                self.app_central.configs.interactions.hide.last_action = action
             # if not self.app_central.configs.isKeyLocked("interactions.hide.state"):
             self.app_central.configs.interactions.hide.state = state
 
