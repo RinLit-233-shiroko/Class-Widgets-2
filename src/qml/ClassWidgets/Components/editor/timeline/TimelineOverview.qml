@@ -13,6 +13,16 @@ Item {
     readonly property var dateHeader: dateSectionHeader
     readonly property var weekHeader: weekSectionHeader
     readonly property var pageIndicatorControl: timelinePageIndicator
+    readonly property real scrollOffset: timelineScene.contentY
+
+    function stopScrolling() {
+        timelineScene.cancelFlick()
+    }
+
+    function setScrollOffset(value) {
+        timelineScene.cancelFlick()
+        timelineScene.contentY = value
+    }
 
     Column {
         anchors.fill: parent
@@ -48,45 +58,48 @@ Item {
             width: parent.width
             height: Math.max(0, parent.height - topActions.height - 8)
 
-            Item {
+            Flickable {
                 id: timelineScene
+                objectName: "timelineOverviewFlick"
                 anchors.fill: parent
                 clip: true
                 z: 1
+                contentWidth: width
+                contentHeight: Math.max(height, overview.page.overviewContentHeight)
+                flickableDirection: Flickable.VerticalFlick
+                boundsBehavior: Flickable.DragAndOvershootBounds
+                interactive: !overview.page.transitionActive
+                    && !overview.page.activeDetailOpen
+                    && !overview.page.sceneExpanded
+                onContentYChanged: {
+                    if (!interactive)
+                        return
+                    overview.page.overviewScrollOffset = contentY
+                }
 
                 DragHandler {
-                    id: verticalGesture
                     target: null
-                    enabled: !overview.page.activeDetailOpen
+                    enabled: overview.page.sceneExpanded
+                        && !overview.page.transitionActive
+                        && !overview.page.activeDetailOpen
                     xAxis.enabled: false
                     yAxis.enabled: true
                     grabPermissions: PointerHandler.CanTakeOverFromAnything
-                    property real startingOverviewOffset: 0
                     property bool changedPage: false
-                    onActiveChanged: {
-                        if (!active)
-                            return
-                        overview.page.stopOverviewWheelAnimation()
-                        startingOverviewOffset = overview.page.overviewScrollOffset
-                        changedPage = false
-                    }
+                    onActiveChanged: changedPage = false
                     onTranslationChanged: {
-                        if (!active)
+                        if (!active || changedPage
+                                || Math.abs(translation.y) < 48)
                             return
-                        if (overview.page.sceneExpanded || overview.page.transitionTargetExpanded) {
-                            if (changedPage || Math.abs(translation.y) < 48)
-                                return
-                            changedPage = true
-                            overview.page.navigateTimeline(translation.y < 0 ? 1 : -1)
-                            return
-                        }
-                        overview.page.setOverviewOffset(startingOverviewOffset - translation.y)
+                        changedPage = true
+                        overview.page.navigateTimeline(translation.y < 0 ? 1 : -1)
                     }
                 }
 
                 WheelHandler {
                     id: sceneWheel
-                    enabled: !overview.page.activeDetailOpen
+                    enabled: !overview.page.transitionActive
+                        && !overview.page.activeDetailOpen
                     onWheel: function(event) {
                         const horizontal = event.pixelDelta.x || event.angleDelta.x
                         const vertical = event.pixelDelta.y || event.angleDelta.y
@@ -95,29 +108,33 @@ Item {
                         if (!vertical)
                             return
 
-                        if (overview.page.sceneExpanded || overview.page.transitionTargetExpanded) {
-                            if (overview.page.activeAxisHovered)
-                                return
+                        if (!overview.page.sceneExpanded
+                                && !overview.page.transitionTargetExpanded) {
                             event.accepted = true
-                            if (overview.page.wheelPagePending)
-                                return
-                            overview.page.wheelPagePending = true
-                            wheelGestureTimer.restart()
-                            overview.page.navigateTimeline(vertical < 0 ? 1 : -1)
+                            const delta = event.pixelDelta.y
+                                || Math.sign(event.angleDelta.y) * 44
+                            const maximum = Math.max(0,
+                                timelineScene.contentHeight - timelineScene.height)
+                            timelineScene.cancelFlick()
+                            timelineScene.contentY = Math.max(0, Math.min(
+                                maximum, timelineScene.contentY - delta))
                             return
                         }
-
+                        if (overview.page.activeAxisHovered)
+                            return
                         event.accepted = true
-                        const delta = event.pixelDelta.y
-                            || Math.sign(event.angleDelta.y) * 44
-                        overview.page.scrollOverviewByWheel(delta)
+                        if (overview.page.wheelPagePending)
+                            return
+                        overview.page.wheelPagePending = true
+                        wheelGestureTimer.restart()
+                        overview.page.navigateTimeline(vertical < 0 ? 1 : -1)
                     }
                 }
 
                 TimelineSectionHeader {
                     id: dateSectionHeader
                     x: 0
-                    y: overview.page.sectionHeaderY(true)
+                    y: overview.page.sectionHeaderY(true) + timelineScene.contentY
                     opacity: overview.page.sectionHeaderOpacity()
                     width: timelineScene.width
                     visible: overview.page.hasDateSection && opacity > 0
@@ -149,7 +166,7 @@ Item {
                 TimelineSectionHeader {
                     id: weekSectionHeader
                     x: 0
-                    y: overview.page.sectionHeaderY(false)
+                    y: overview.page.sectionHeaderY(false) + timelineScene.contentY
                     opacity: overview.page.sectionHeaderOpacity()
                     width: timelineScene.width
                     visible: overview.page.hasWeekSection && opacity > 0
@@ -179,7 +196,7 @@ Item {
                         id: timelineRow
                         property var sceneGeometry: overview.page.rowGeometry(index)
                         x: sceneGeometry.x
-                        y: sceneGeometry.y
+                        y: sceneGeometry.y + timelineScene.contentY
                         width: sceneGeometry.width
                         layoutHeight: sceneGeometry.height
                         animatedScale: sceneGeometry.scale
@@ -251,6 +268,7 @@ Item {
 
                 ScrollBar {
                     id: overviewScrollBar
+                    parent: timelineScene
                     objectName: "overviewScrollBar"
                     orientation: Qt.Vertical
                     // RinUI's ScrollBar anchors its center by default; clear

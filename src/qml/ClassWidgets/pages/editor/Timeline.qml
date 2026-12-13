@@ -454,21 +454,9 @@ Item {
     onOverviewMaximumOffsetChanged: setOverviewOffset(overviewScrollOffset)
 
     function setOverviewOffset(value) {
-        overviewWheelAnimation.stop()
-        overviewScrollOffset = clampOverviewOffset(value)
-    }
-
-    function scrollOverviewByWheel(delta) {
-        if (!delta)
-            return
-        const start = overviewScrollOffset
-        const base = overviewWheelAnimation.running
-            ? overviewWheelAnimation.to : start
-        const target = clampOverviewOffset(base - delta)
-        overviewWheelAnimation.stop()
-        overviewWheelAnimation.from = start
-        overviewWheelAnimation.to = target
-        overviewWheelAnimation.restart()
+        const target = clampOverviewOffset(value)
+        overviewScrollOffset = target
+        overview.setScrollOffset(target)
     }
 
     function captureRowGeometry() {
@@ -489,7 +477,7 @@ Item {
             }
             result.push({
                 x: row.x,
-                y: row.y,
+                y: row.y - overview.scrollOffset,
                 width: row.width,
                 height: row.height,
                 scale: row.animatedScale,
@@ -512,11 +500,11 @@ Item {
         replacingTransition = true
         sceneAnimation.stop()
         replacingTransition = false
-        overviewWheelAnimation.stop()
+        overview.stopScrolling()
 
         const fromHeaderOpacity = sectionHeaderOpacity()
-        const fromDateHeaderY = overview.dateHeader.y
-        const fromWeekHeaderY = overview.weekHeader.y
+        const fromDateHeaderY = overview.dateHeader.y - overview.scrollOffset
+        const fromWeekHeaderY = overview.weekHeader.y - overview.scrollOffset
         const from = captureRowGeometry()
         for (let i = 0; i < filteredTimelines.length; ++i) {
             const row = overview.rowRepeater.itemAt(i)
@@ -538,6 +526,7 @@ Item {
         transitionTargetIndex = focusIndex
         transitionTargetExpanded = isExpanded
         transitionActive = true
+        overview.setScrollOffset(0)
         motionProgress = 0
         headerFadeAnimation.stop()
         sectionHeadersOpacity = fromHeaderOpacity
@@ -629,6 +618,7 @@ Item {
             overviewScrollOffset = transitionTargetScrollOffset
         }
         transitionActive = false
+        overview.setScrollOffset(sceneExpanded ? 0 : overviewScrollOffset)
         motionFromGeometry = []
         for (let i = 0; i < filteredTimelines.length; ++i) {
             const row = overview.rowRepeater.itemAt(i)
@@ -761,10 +751,6 @@ Item {
         dayEditor.openFor(day)
     }
 
-    function stopOverviewWheelAnimation() {
-        overviewWheelAnimation.stop()
-    }
-
     function refreshHistoryAvailability() {
         undoAvailable = activeTimelineId !== ""
             && AppCentral.scheduleEditor.canUndoEntryChanges(activeTimelineId)
@@ -859,13 +845,6 @@ Item {
         property: "weekSectionProgress"
         duration: 280
         easing.type: Easing.OutQuint
-    }
-    NumberAnimation {
-        id: overviewWheelAnimation
-        target: root
-        property: "overviewScrollOffset"
-        duration: 220
-        easing.type: Easing.OutCubic
     }
     NumberAnimation {
         id: pageIndicatorFadeAnimation
