@@ -3706,97 +3706,97 @@ It&apos;s incompatible and may cause unexpected issues.</source>
         <translation>问题报告</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="181"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="193"/>
         <source>Problem Report - Class Widgets</source>
         <translation>问题报告 - Class Widgets</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="249"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="261"/>
         <source>Class Widgets ran into a problem  (&gt;_&lt;)</source>
         <translation>您的 Class Widgets 遇到了问题  (&gt;_&lt;)</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="257"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="269"/>
         <source>Sorry about that - Class Widgets ran into a problem it could not solve on its own and had to stop. Your class data has been saved automatically, so nothing is lost.
 You can try restarting. If you suspect a plugin or theme is involved, restart in safe mode to find the problematic component.</source>
         <translation>十分抱歉，Class Widgets 遇到了无法自动解决的问题导致运行中断。
 您可以尝试重新启动。若怀疑是插件或主题等额外修改导致的，建议以“安全模式”重新启动以排查。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="385"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="397"/>
         <source>View details</source>
         <translation>查看详细情况</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="429"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="441"/>
         <source>Operating system</source>
         <translation>操作系统</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="438"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="450"/>
         <source>Class Widgets version</source>
         <translation>Class Widgets 版本</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="447"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="459"/>
         <source>Uptime</source>
         <translation>运行时间</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="456"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="468"/>
         <source>Installed plugins</source>
         <translation>已安装的插件</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="495"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="507"/>
         <source>Copy summary</source>
         <translation>复制摘要</translation>
     </message>
     <message>
         <location filename="../../src/core/windows/problem_report.py" line="226"/>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="532"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="544"/>
         <source>Export logs</source>
         <extracomment>日志导出时附带的最大日志尾部长度。</extracomment>
         <translation>导出日志</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="542"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="554"/>
         <source>Ignore and continue</source>
         <translation>忽略并强制继续</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="554"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="566"/>
         <source>Restart in safe mode</source>
         <translation>重新启动并进入安全模式</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="550"/>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="560"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="562"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="572"/>
         <source>Restart</source>
         <translation>重新启动</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="276"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="288"/>
         <source>Smart detection</source>
         <translation>智能检测</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="283"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="295"/>
         <source>Class Widgets noticed that this problem was caused by the plugin &quot;%1&quot;. You can try disabling it and restarting right away.</source>
         <translation>Class Widgets 注意到了该问题由插件“%1”引发。您可以尝试禁用插件，并直接重新启动。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="352"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="364"/>
         <source>* High risk, disabling it is recommended</source>
         <translation>* 高风险，建议禁用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="370"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="382"/>
         <source>Disabled</source>
         <translation>已禁用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="370"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="382"/>
         <source>Disable</source>
         <translation>禁用</translation>
     </message>
