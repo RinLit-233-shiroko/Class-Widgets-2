@@ -3858,17 +3858,17 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
         <translation type="vanished">科目の即時追加</translation>
     </message>
     <message>
-        <location filename="../../src/core/converter/cses.py" line="214"/>
+        <location filename="../../src/core/converter/cses.py" line="302"/>
         <source>All Weeks</source>
         <translation type="unfinished">すべての週</translation>
     </message>
     <message>
-        <location filename="../../src/core/converter/cses.py" line="216"/>
+        <location filename="../../src/core/converter/cses.py" line="304"/>
         <source>Odd Weeks</source>
         <translation type="unfinished">奇数週</translation>
     </message>
     <message>
-        <location filename="../../src/core/converter/cses.py" line="218"/>
+        <location filename="../../src/core/converter/cses.py" line="306"/>
         <source>Even Weeks</source>
         <translation type="unfinished">偶数週</translation>
     </message>
