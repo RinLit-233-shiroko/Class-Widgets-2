@@ -10,6 +10,16 @@ FluentPage {
     title: qsTr("General")
     id: generalPage
 
+    component TelemetrySwitch: Switch {
+        objectName: "telemetrySwitch"
+        checked: Configs.data.telemetry.enabled
+        enabled: !Configs.isKeyLocked("telemetry.enabled")
+        onToggled: {
+            AppCentral.setTelemetryEnabled(checked)
+            checked = Qt.binding(function() { return Configs.data.telemetry.enabled })
+        }
+    }
+
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 4
@@ -194,6 +204,74 @@ FluentPage {
                         return
                     }
                     checked = Configs.data.app.auto_startup
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 4
+        Text {
+            typography: Typography.BodyStrong
+            text: qsTr("Privacy")
+        }
+
+        SettingCard {
+            objectName: "telemetryDisabledCard"
+            Layout.fillWidth: true
+            visible: !Configs.data.telemetry.enabled
+            title: qsTr("Telemetry & diagnostics")
+            description: qsTr("Share diagnostic data")
+            icon.name: "ic_fluent_data_usage_20_regular"
+
+            TelemetrySwitch {}
+        }
+
+        SettingExpander {
+            id: telemetryCard
+            objectName: "telemetrySettingsCard"
+            readonly property bool diagnosticsEnabled: Configs.data.telemetry.enabled
+            Layout.fillWidth: true
+            visible: diagnosticsEnabled
+            title: qsTr("Telemetry & diagnostics")
+            description: qsTr("Share diagnostic data")
+            icon.name: "ic_fluent_data_usage_20_regular"
+
+            onDiagnosticsEnabledChanged: {
+                if (!diagnosticsEnabled)
+                    expanded = false
+            }
+            action: TelemetrySwitch {}
+
+            SettingItem {
+                id: installationIdItem
+                objectName: "telemetryInstallationIdItem"
+                visible: telemetryCard.diagnosticsEnabled
+                actionIcon.name: "ic_fluent_copy_20_regular"
+                clickable: true
+                onClicked: UtilsBackend.copyToClipboard(Configs.data.telemetry.installation_id)
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    // 抵消 SettingItem 在空标题旁保留的间距，与相邻设置项标题对齐。
+                    Layout.leftMargin: -16
+                    spacing: 16
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("Installation ID")
+                    }
+
+                    Text {
+                        objectName: "telemetryInstallationId"
+                        Layout.maximumWidth: installationIdItem.width * 0.6
+                        Layout.alignment: Qt.AlignRight
+                        font.family: "Consolas"
+                        text: Configs.data.telemetry.installation_id
+                        elide: Text.ElideRight
+                        opacity: 0.8
+                    }
                 }
             }
         }

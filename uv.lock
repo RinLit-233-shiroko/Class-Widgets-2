@@ -106,6 +106,7 @@ dependencies = [
     { name = "recurring-ical-events" },
     { name = "requests" },
     { name = "rinui" },
+    { name = "sentry-sdk" },
     { name = "tzdata" },
 ]
 
@@ -127,6 +128,7 @@ requires-dist = [
     { name = "recurring-ical-events", specifier = "~=3.8.2" },
     { name = "requests" },
     { name = "rinui", specifier = ">=0.5.0" },
+    { name = "sentry-sdk", specifier = "~=2.73.0" },
     { name = "tzdata", specifier = "~=2026.4" },
 ]
 
@@ -505,6 +507,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/89/04/929899dea25555bef75ce009a7309fa8a4b155854d599d8b2040f4c199c4/rinui-0.5.0.tar.gz", hash = "sha256:41af609153bfffc25ca5d1a532ed04a6cfec89bbe3cb077721d377b9b87d6fb1", size = 785265, upload-time = "2026-11-03T04:45:17.941Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/22/52/1afc9cf38e5034cd35196e728748b09ea37ff142fe68691bfecbf02b2d17/rinui-0.5.0-py3-none-any.whl", hash = "sha256:0fb05b3a4ce9338e62db421a1c562fae72d37a32d4d6756cf72277308755fb5d", size = 850418, upload-time = "2026-11-03T04:45:16.169Z" },
+]
+
+[[package]]
+name = "sentry-sdk"
+version = "2.73.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "certifi" },
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c5/3b/1e47acf2456781c26e12007379ecc154bf310b8f64d40390d78b791d55c3/sentry_sdk-2.73.0.tar.gz", hash = "sha256:4a2ab97b16e4693c325ab361c7bbbb346dbc7d0bc0150922d795a25bac8d5280", size = 1079078, upload-time = "2026-10-22T09:08:49.63Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/88/cabf98d017d7b940720e514e5f8ee02e3e6f7495caf93c30735a38387ec4/sentry_sdk-2.73.0-py3-none-any.whl", hash = "sha256:0bcfa6928ea5adbb89591858b514d27adac27c7a3cccc31b20ed10e0b09eda9e", size = 549011, upload-time = "2026-10-22T09:08:47.88Z" },
 ]
 
 [[package]]
