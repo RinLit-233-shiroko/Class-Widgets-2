@@ -87,6 +87,10 @@ class ScheduleIO(QObject):
 
     def _file_filter(self, format_id: str) -> tuple[str, str]:
         options = {
+            "classisland": (
+                "Import ClassIsland Profile",
+                "ClassIsland Profile JSON Files (*.json)",
+            ),
             "cw2": ("Import Class Widgets 2 Schedule", "Class Widgets 2 JSON Files (*.json)"),
             "cses": ("Import CSES Schedule", "CSES YAML Files (*.yaml *.yml)"),
             "cw1": ("Import Class Widgets 1 Schedule", "Class Widgets 1 JSON Files (*.json)"),
@@ -130,11 +134,37 @@ class ScheduleIO(QObject):
             logger.exception(f"Failed to validate {format_id} schedule: {file_path}")
             return False
 
-    @Slot(str, str, str, result=int)
-    def getImportMaxWeekCycle(self, file_path: str, format_id: str, start_date: str) -> int:
+    @Slot(str, str, result="QVariantList")
+    def getImportGroups(self, file_path: str, format_id: str) -> list[dict]:
+        path = Path(file_path)
+        module = FORMATS.get(format_id)
+        lister = getattr(module, "list_groups", None)
+        if not path.exists() or lister is None:
+            return []
+        try:
+            return lister(path)
+        except Exception:
+            logger.exception(f"Failed to inspect {format_id} groups: {file_path}")
+            return []
+
+    @Slot(str, str, str, str, result=int)
+    def getImportMaxWeekCycle(
+        self,
+        file_path: str,
+        format_id: str,
+        start_date: str,
+        group_id: str = "",
+    ) -> int:
         try:
             if format_id == "ics":
                 schedule = read(file_path, format_id, start_date=start_date)
+            elif format_id == "classisland":
+                schedule = read(
+                    file_path,
+                    format_id,
+                    start_date=start_date,
+                    group_id=group_id,
+                )
             else:
                 schedule = read(file_path, format_id)
             return schedule.meta.maxWeekCycle
@@ -142,20 +172,31 @@ class ScheduleIO(QObject):
             logger.exception(f"Failed to inspect {format_id} schedule: {file_path}")
             return 1
 
-    @Slot(str, str, str, str, result=bool)
+    @Slot(str, str, str, str, str, result=bool)
     def importScheduleFile(
         self,
         file_path: str,
         format_id: str,
         start_date: str,
         name: str,
+        group_id: str = "",
     ) -> bool:
         try:
             path = Path(file_path)
             if not path.exists() or not name or self.manager.checkNameExists(name):
                 return False
 
-            schedule = read(path, format_id, start_date=start_date)
+            if format_id == "ics":
+                schedule = read(path, format_id, start_date=start_date)
+            elif format_id == "classisland":
+                schedule = read(
+                    path,
+                    format_id,
+                    start_date=start_date,
+                    group_id=group_id,
+                )
+            else:
+                schedule = read(path, format_id)
             schedule.meta.startDate = start_date
             dest_path = self.manager.schedules_dir / f"{name}.json"
             write(schedule, dest_path, "cw2")

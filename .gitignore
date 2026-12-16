@@ -201,3 +201,5 @@ logs/
 .touch_probe/
 wer-kernel-*/
 .cwplugin_backups/
+tests
+scripts
