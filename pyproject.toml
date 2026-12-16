@@ -51,7 +51,7 @@ exclude = [
   "build",
   "dist"
 ]
-include = ["**/*.py"]
+  include = ["**/*.py"]
 pythonVersion = "3.12"
 reportArgumentType = "warning"
 reportAttributeAccessIssue = "none"

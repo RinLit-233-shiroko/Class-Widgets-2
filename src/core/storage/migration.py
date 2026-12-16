@@ -8,7 +8,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QLockFile
 
-from .directories import INSTALL_PATH, RESOURCE_PATH, WORK_PATH, USE_LEGACY_WORK_LAYOUT
+from .directories import (
+    INSTALL_PATH,
+    RESOURCE_PATH,
+    USE_LEGACY_WORK_LAYOUT,
+    WORK_PATH,
+    WORK_PATH_OVERRIDDEN,
+)
 
 _LEGACY_DIRS = ("plugins", "themes", "configs")
 
@@ -117,6 +123,25 @@ def prepare_work_directory(
     work_path: Path = WORK_PATH,
 ) -> None:
     """Move legacy directories before AppCentral creates any user data."""
+    if WORK_PATH_OVERRIDDEN:
+        try:
+            work_path.mkdir(parents=True, exist_ok=True)
+            lock = QLockFile(str(work_path / ".data-migration.lock"))
+            if not lock.tryLock(5000):
+                raise DataMigrationError(
+                    f"Another instance is preparing application data in {work_path}"
+                )
+            try:
+                _prepare_data_directories(work_path)
+            finally:
+                if lock.isLocked():
+                    lock.unlock()
+        except (OSError, shutil.Error, ValueError) as error:
+            raise DataMigrationError(
+                f"Cannot prepare application data in {work_path}: {error}"
+            ) from error
+        return
+
     legacy_layout = USE_LEGACY_WORK_LAYOUT and work_path == WORK_PATH and installation_path == INSTALL_PATH
     if not legacy_layout and work_path.resolve() in (installation_path.resolve(), resource_path.resolve()):
         raise DataMigrationError("The writable workspace cannot be the installation directory")

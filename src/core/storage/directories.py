@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -36,8 +37,11 @@ PORTABLE_PATH = INSTALL_PATH / "PORTABLE"
 USER_WORK_PATH = Path(user_data_path("Class_Widgets_2", appauthor=False, roaming=False))
 PORTABLE_WORK_PATH = INSTALL_PATH / "data"
 USE_LEGACY_WORK_LAYOUT = __version__ == "2.0.0.dev31546377"
+_WORK_PATH_OVERRIDE = os.environ.get("CW_WORK_PATH", "").strip()
+WORK_PATH_OVERRIDDEN = bool(_WORK_PATH_OVERRIDE)
 WORK_PATH = (
-    INSTALL_PATH if USE_LEGACY_WORK_LAYOUT
+    Path(_WORK_PATH_OVERRIDE).expanduser().absolute() if WORK_PATH_OVERRIDDEN
+    else INSTALL_PATH if USE_LEGACY_WORK_LAYOUT
     else PORTABLE_WORK_PATH if PORTABLE_PATH.is_file() else USER_WORK_PATH
 )
 

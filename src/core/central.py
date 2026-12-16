@@ -10,6 +10,7 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication
 from loguru import logger
 
+from src.bootstrap import get_dev_launch_options
 from src.core import CONFIGS_PATH, QML_PATH
 from src.core.storage.directories import PathManager, LOGS_PATH, SCHEDULES_PATH
 from src.core.storage.migration import prepare_work_directory
@@ -326,6 +327,11 @@ class AppCentral(QObject):  # Class Widgets 的中枢
     def _load_config(self) -> None:
         """加载和验证配置"""
         self.configs.load_config()
+        dev_options = get_dev_launch_options()
+        if dev_options.plugin_dirs or dev_options.work_dir is not None:
+            self.configs.set_runtime_override("app.tutorial_completed", True)
+            self.configs.set_runtime_override("app.debug_mode", True)
+            logger.info("Dev mode: tutorial_completed and debug_mode defaulted to True")
 
     def _load_class_swap(self) -> None:
         """加载换课记录，跨天时自动清理"""

@@ -51,6 +51,8 @@ class ConfigManager(QObject):
         self.save_timer.timeout.connect(self.save)
 
         self.locked_keys: set[str] = set()
+        self._runtime_overrides: dict[str, object] = {}
+        self._runtime_override_originals: dict[str, object] = {}
 
         self._bind_nested_on_change(self._config)
 
@@ -108,6 +110,8 @@ class ConfigManager(QObject):
         logger.info(f"Cleaned useless configs.")
 
     def load_config(self):
+        self._runtime_overrides.clear()
+        self._runtime_override_originals.clear()
         if self.full_path.exists():
             try:
                 data = self.full_path.read_text(encoding="utf-8")
@@ -122,10 +126,37 @@ class ConfigManager(QObject):
                 logger.warning(f"Load config failed: {e}, use default config")
         self.save()
 
+    @staticmethod
+    def _resolve_config_field(model, key: str):
+        parts = key.split(".")
+        target = model
+        for part in parts[:-1]:
+            target = getattr(target, part)
+        return target, parts[-1]
+
+    def set_runtime_override(self, key: str, value) -> None:
+        """Override a config value for this process without persisting it."""
+        target, field = self._resolve_config_field(self._config, key)
+        if key not in self._runtime_override_originals:
+            self._runtime_override_originals[key] = getattr(target, field)
+        self._runtime_overrides[key] = value
+        setattr(target, field, value)
+
     def save(self, silent=False):
         try:
             self.path.mkdir(parents=True, exist_ok=True)
-            self.full_path.write_text(self._config.model_dump_json(indent=4), encoding="utf-8")
+            # Persist the original values; dev overrides only apply to this process.
+            restored = []
+            for key, original in self._runtime_override_originals.items():
+                target, field = self._resolve_config_field(self._config, key)
+                restored.append((target, field, getattr(target, field)))
+                object.__setattr__(target, field, original)
+            try:
+                content = self._config.model_dump_json(indent=4)
+            finally:
+                for target, field, current in restored:
+                    object.__setattr__(target, field, current)
+            self.full_path.write_text(content, encoding="utf-8")
             if not silent:
                 logger.success(f"Save config success: {self.full_path}")
         except Exception as e:

@@ -280,7 +280,7 @@ FluentPage {
                         }
 
                         // 启用/禁用过滤
-                        var enabled = PluginManager.isPluginEnabled(plugin.id);
+                        var enabled = PluginManager.isPluginEnabled(plugin.id) || plugin._dev === true;
                         if (segmented.currentIndex === 1 && !enabled) return false; // 只显示启用
                         if (segmented.currentIndex === 2 && enabled) return false;  // 只显示禁用
 
@@ -331,6 +331,12 @@ FluentPage {
                                         visible: modelData._type === "builtin"
                                         text: qsTr("Built-in")
                                         severity: Severity.Info
+                                        solid: false
+                                    }
+                                    InfoBadge {
+                                        visible: modelData._dev === true
+                                        text: qsTr("Debug")
+                                        severity: Severity.Warning
                                         solid: false
                                     }
                                     Text {
@@ -387,11 +393,11 @@ FluentPage {
                                 // 启用/禁用
                                 Switch {
                                     text: !checked? qsTr("Disabled") : qsTr("Enabled")
-                                    enabled: modelData._type === "builtin" ? Configs.data.app.debug_mode : true
+                                    enabled: modelData._dev !== true && (modelData._type === "builtin" ? Configs.data.app.debug_mode : true)
                                     onToggled: PluginManager.setPluginEnabled(modelData.id, checked)
 
                                     Component.onCompleted: {
-                                        checked = PluginManager.isPluginEnabled(modelData.id)
+                                        checked = PluginManager.isPluginEnabled(modelData.id) || modelData._dev === true
                                     }
                                 }
 
@@ -445,7 +451,7 @@ FluentPage {
                                         MenuItem {
                                             icon.name: "ic_fluent_delete_20_regular"
                                             text: qsTr("Uninstall")
-                                            enabled: modelData._type !== "builtin"
+                                            enabled: modelData._type !== "builtin" && modelData._dev !== true
                                             onTriggered: {
                                                 uninstallPlugin(modelData.id)     // 卸载插件
                                             }
