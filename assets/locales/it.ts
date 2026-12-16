@@ -208,12 +208,12 @@ Your settings and schedule are kept.</source>
 <context>
     <name>AppCentral</name>
     <message>
-        <location filename="../../src/core/central.py" line="716"/>
+        <location filename="../../src/core/central.py" line="722"/>
         <source>Safe mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="720"/>
+        <location filename="../../src/core/central.py" line="726"/>
         <source>Class Widgets started in safe mode. Third-party plugins and themes were skipped; your settings and schedule are used as usual.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2550,23 +2550,23 @@ Applying an incompatible theme may cause serious errors, crashes, or unexpected 
 <context>
     <name>PluginManager</name>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="123"/>
+        <location filename="../../src/core/plugin/manager.py" line="129"/>
         <source>Incompatible</source>
         <extracomment>归因结论：这次崩溃是不是由某个插件引发。 扫描/加载过程中失败的插件，供 PluginManager 通知与诊断使用。</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="127"/>
+        <location filename="../../src/core/plugin/manager.py" line="133"/>
         <source>{count} incompatible plugin(s) have been loaded, which may cause unknown issues.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="189"/>
+        <location filename="../../src/core/plugin/manager.py" line="204"/>
         <source>Some plugins failed to load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="193"/>
+        <location filename="../../src/core/plugin/manager.py" line="208"/>
         <source>{count} plugin(s) could not be loaded and were skipped: {names}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2903,7 +2903,7 @@ Do you want to %3 this plugin?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="379"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="385"/>
         <source>This plugin requires API version %1, but current API version is %2. 
 It&apos;s incompatible and may cause unexpected issues.</source>
         <translation type="unfinished"></translation>
@@ -2982,13 +2982,13 @@ It&apos;s incompatible and may cause unexpected issues.</source>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="254"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="389"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="395"/>
         <source>Enabled</source>
         <translation type="unfinished">Abilitato</translation>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="257"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="389"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="395"/>
         <source>Disabled</source>
         <translation type="unfinished">Disabilitato</translation>
     </message>
@@ -2998,42 +2998,47 @@ It&apos;s incompatible and may cause unexpected issues.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="410"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="338"/>
+        <source>Debug</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="416"/>
         <source>Update</source>
         <translation type="unfinished">Aggiorna</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="421"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="427"/>
         <source>Open In</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="424"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
         <source>Finder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="424"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
         <source>File Explorer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="429"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="435"/>
         <source>Open Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="436"/>
         <source>Failed to open the plugin folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="439"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="445"/>
         <source>External Online Repository</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="447"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="453"/>
         <source>Uninstall</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4430,27 +4435,27 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../../src/core/central.py" line="164"/>
+        <location filename="../../src/core/central.py" line="165"/>
         <source>Settings</source>
         <translation type="unfinished">Impostazioni</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="170"/>
+        <location filename="../../src/core/central.py" line="171"/>
         <source>Schedules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="178"/>
+        <location filename="../../src/core/central.py" line="179"/>
         <source>Plugin Plaza</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="184"/>
+        <location filename="../../src/core/central.py" line="185"/>
         <source>Reschedule Day</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="190"/>
+        <location filename="../../src/core/central.py" line="191"/>
         <source>Class Swap</source>
         <translation type="unfinished"></translation>
     </message>
