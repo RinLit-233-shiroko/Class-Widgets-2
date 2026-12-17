@@ -2777,23 +2777,23 @@ If translations are missing after a theme change, please restart</source>
 <context>
     <name>PluginManager</name>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="129"/>
+        <location filename="../../src/core/plugin/manager.py" line="130"/>
         <source>Incompatible</source>
         <extracomment>归因结论：这次崩溃是不是由某个插件引发。 扫描/加载过程中失败的插件，供 PluginManager 通知与诊断使用。</extracomment>
         <translation>பொருந்தாதது</translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="133"/>
+        <location filename="../../src/core/plugin/manager.py" line="134"/>
         <source>{count} incompatible plugin(s) have been loaded, which may cause unknown issues.</source>
         <translation>{count} பொருந்தாத செருகுநிரல்கள் (கள்) ஏற்றப்பட்டுள்ளன, இது அறியப்படாத சிக்கல்களை ஏற்படுத்தக்கூடும்.</translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="204"/>
+        <location filename="../../src/core/plugin/manager.py" line="206"/>
         <source>Some plugins failed to load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="208"/>
+        <location filename="../../src/core/plugin/manager.py" line="210"/>
         <source>{count} plugin(s) could not be loaded and were skipped: {names}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3092,7 +3092,7 @@ Do you want to %3 this plugin?</source>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="43"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="219"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="269"/>
         <source>Success</source>
         <translation>செய்</translation>
     </message>
@@ -3111,7 +3111,12 @@ Do you want to %3 this plugin?</source>
         <translation>செருகுநிரலை நிறுவல் நீக்குவதில் தோல்வி. பிறகு முயற்சிக்கவும்.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="196"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="205"/>
+        <source>Updates and downloads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="246"/>
         <source>Your plugins</source>
         <translation>உங்கள் செருகுநிரல்கள்</translation>
     </message>
@@ -3120,24 +3125,24 @@ Do you want to %3 this plugin?</source>
         <translation type="vanished">செருகுநிரல்களைப் பெறுங்கள்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="209"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="259"/>
         <source>Search for plugins</source>
         <translation>செருகுநிரல்களைத் தேடுங்கள்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="229"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="279"/>
         <source>The selected plugin could not be imported.
 </source>
         <translation>தேர்ந்தெடுக்கப்பட்ட செருகுநிரலை இறக்குமதி செய்ய முடியவில்லை.
 </translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="238"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="288"/>
         <source>Import</source>
         <translation>இறக்குமதி</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="385"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="172"/>
         <source>This plugin requires API version %1, but current API version is %2. 
 It&apos;s incompatible and may cause unexpected issues.</source>
         <translation>இந்த செருகுநிரலுக்கு பநிஇ பதிப்பு %1 தேவைப்படுகிறது, ஆனால் தற்போதைய பநிஇ பதிப்பு %2 ஆகும். 
@@ -3160,7 +3165,7 @@ It&apos;s incompatible and may cause unexpected issues.</source>
         <translation type="vanished">நீட்டிப்பு பிளாசாவுக்குச் செல்லவும்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="228"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="278"/>
         <source>Import Failed</source>
         <translation>இறக்குமதி தோல்வி</translation>
     </message>
@@ -3203,110 +3208,126 @@ It&apos;s incompatible and may cause unexpected issues.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="139"/>
-        <source>Plugin Plaza</source>
-        <translation type="unfinished">செருகுநிரல் பிளாசா</translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="141"/>
-        <source>Unavailable in safe mode: Plugin Plaza needs the plugins it manages to be loaded.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="142"/>
-        <source>Manage plugin downloads and updates</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="155"/>
-        <source>Downloads</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="163"/>
-        <source>Automatically check for plugin updates</source>
+        <source>load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="165"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="178"/>
+        <source>This plugin is enabled but failed to load during %1:
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="189"/>
+        <source>Plugin Plaza</source>
+        <translation type="unfinished">செருகுநிரல் பிளாசா</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="191"/>
+        <source>Unavailable in safe mode: Plugin Plaza needs the plugins it manages to be loaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="192"/>
+        <source>Manage plugin downloads and updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="213"/>
+        <source>Automatically check for plugin updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="215"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="228"/>
         <source>Unavailable in safe mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="176"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="226"/>
         <source>Automatically install plugin updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="220"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="270"/>
         <source>The plugin import has been queued. Restart to apply it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="251"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="301"/>
         <source>All</source>
         <translation>அனைத்தும்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="254"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="395"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="304"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="455"/>
         <source>Enabled</source>
         <translation>இயக்கப்பட்டது</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="257"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="395"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="307"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="455"/>
         <source>Disabled</source>
         <translation>முடக்கப்பட்டது</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="332"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="382"/>
         <source>Built-in</source>
         <translation>உள்ளமைக்கப்பட்ட</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="338"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="388"/>
         <source>Debug</source>
         <translation type="unfinished">பிழைத்திருத்தம்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="416"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="439"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="444"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="476"/>
         <source>Update</source>
         <translation type="unfinished">புதுப்பிப்பு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="427"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="487"/>
         <source>Open In</source>
         <translation>உள்ளே திற</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="490"/>
         <source>Finder</source>
         <translation>கண்டுபிடிப்பாளர்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="490"/>
         <source>File Explorer</source>
         <translation>கோப்பு எக்ச்ப்ளோரர்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="435"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="495"/>
         <source>Open Failed</source>
         <translation>திறக்க முடியவில்லை</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="436"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="496"/>
         <source>Failed to open the plugin folder.</source>
         <translation>செருகுநிரல் கோப்புறையைத் திறக்க முடியவில்லை.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="445"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="505"/>
         <source>External Online Repository</source>
         <translation>வெளிப்புற நிகழ்நிலை களஞ்சியம்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="453"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="513"/>
         <source>Uninstall</source>
         <translation>நிறுவல் நீக்கவும்</translation>
     </message>
