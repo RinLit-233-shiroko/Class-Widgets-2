@@ -16,7 +16,7 @@ from src.core.plugin import CW2Plugin, PluginAPI
 from src.core.plugin.archive import PluginArchiveInstaller
 from src.core.plugin.errors import plugin_install_error_message
 from src.core.plugin.loader import PluginLoader, check_api_version
-from src.core.plugin.models import PluginMeta, PluginConflict
+from src.core.plugin.models import PluginLoadFailure, PluginMeta, PluginConflict
 from src.core.plugin.workers import (
     PlazaDownloadWorker,
     PlazaUpdateWorker,
@@ -66,6 +66,7 @@ class PluginManager(QObject):
         # 存放 plugin_id -> plugin instance
         self._plugins: dict[str, CW2Plugin] = {}
         self.metas: list[PluginMeta] = []  # 所有找到的插件 meta
+        self._plugin_load_failures: list[PluginLoadFailure] = []
         self.enabled_plugins: set[str] = set(getattr(self.app_central.configs.plugins, "enabled", []))
 
         self.external_path: Path = PLUGINS_PATH
@@ -164,6 +165,7 @@ class PluginManager(QObject):
             enabled = [pid for pid in enabled if pid in builtin_ids]
             logger.warning("Safe mode: external plugins are not loaded")
         self._plugins = self.loader.load_plugins(self.metas, enabled)
+        self._plugin_load_failures = list(self.loader.failures)
         self._report_plugin_load_failures()
         self.pluginListChanged.emit()
 
@@ -177,7 +179,7 @@ class PluginManager(QObject):
                 "stage": failure.stage,
                 "error": failure.error,
             }
-            for failure in self.loader.failures
+            for failure in self._plugin_load_failures
         ]
 
     def _report_plugin_load_failures(self) -> None:
@@ -186,7 +188,7 @@ class PluginManager(QObject):
         以前加载失败的插件只会写一行 exception 日志然后悄悄消失，用户既不知道
         少了什么，也无从排查。
         """
-        failures = self.loader.failures
+        failures = self._plugin_load_failures
         if not failures:
             return
 

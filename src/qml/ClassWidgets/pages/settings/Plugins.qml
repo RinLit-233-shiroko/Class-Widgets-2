@@ -128,6 +128,56 @@ FluentPage {
         }
     }
 
+    function getPluginLoadFailure(plugin) {
+        var failures = PluginManager.pluginLoadFailures
+        if (!PluginManager.isPluginEnabled(plugin.id) && plugin._dev !== true)
+            return null
+        for (var index = failures.length - 1; index >= 0; --index) {
+            if (failures[index].id === plugin.id)
+                return failures[index]
+        }
+        return null
+    }
+
+    function hasPluginWarning(plugin) {
+        return getPluginLoadFailure(plugin) !== null
+            || !PluginManager.isPluginCompatible(plugin.id)
+    }
+
+    function pluginWarningColor(plugin) {
+        return getPluginLoadFailure(plugin) !== null
+            ? Colors.proxy.systemCriticalColor
+            : Colors.proxy.systemCautionColor
+    }
+
+    function pluginWarningIcon(plugin) {
+        return getPluginLoadFailure(plugin) !== null
+            ? "ic_fluent_warning_20_filled"
+            : "ic_fluent_info_20_filled"
+    }
+
+    function pluginWarningText(plugin) {
+        var messages = []
+        var failure = getPluginLoadFailure(plugin)
+        if (failure !== null) {
+            var stage = failure.stage ? failure.stage : qsTr("load")
+            messages.push(
+                qsTr("This plugin is enabled but failed to load during %1:\n%2")
+                    .arg(stage)
+                    .arg(failure.error)
+            )
+        }
+        if (!PluginManager.isPluginCompatible(plugin.id)) {
+            messages.push(
+                qsTr(
+                    "This plugin requires API version %1, but current API version is %2. \n" +
+                    "It's incompatible and may cause unexpected issues."
+                ).arg(plugin.api_version).arg(PluginManager.getAPIVersion())
+            )
+        }
+        return messages.join("\n\n")
+    }
+
     PluginReplaceConfirmDialog {
         id: pluginReplaceDialog
     }
@@ -152,7 +202,7 @@ FluentPage {
 
                 Button {
                     icon.name: "ic_fluent_arrow_download_20_regular"
-                    text: qsTr("Downloads")
+                    text: qsTr("Updates and downloads")
                     // 安全模式下插件广场不可用
                     enabled: !AppCentral.safeMode
                     onClicked: PluginManager.openPlazaDownloads()
@@ -362,30 +412,40 @@ FluentPage {
                                 spacing: 18
                                 enabled: !Configs.isKeyLocked("plugins.enabled")
 
-                                // 兼容警告
+                                // 插件警告：加载失败和 API 兼容性问题
                                 Icon {
                                     size: 24
-                                    color: Colors.proxy.systemCriticalColor
-                                    name: "ic_fluent_warning_20_filled"
-                                    visible: !PluginManager.isPluginCompatible(modelData.id)
-                                    opacity: compatibilityHoverHandler.hovered ? 0.8 : 1
+                                    color: root.pluginWarningColor(modelData)
+                                    name: root.pluginWarningIcon(modelData)
+                                    visible: root.hasPluginWarning(modelData)
+                                    opacity: pluginWarningHoverHandler.hovered ? 0.8 : 1
 
                                     TapHandler {
                                         onTapped: {
-                                            compatibilityFlyout.open()
+                                            pluginWarningFlyout.open()
                                         }
                                     }
 
                                     HoverHandler {
-                                        id: compatibilityHoverHandler
+                                        id: pluginWarningHoverHandler
                                     }
 
                                     Flyout {
-                                        id: compatibilityFlyout
-                                        text: qsTr(
-                                            "This plugin requires API version %1, but current API version is %2. \n" +
-                                            "It's incompatible and may cause unexpected issues."
-                                        ).arg(modelData.api_version).arg(PluginManager.getAPIVersion())
+                                        id: pluginWarningFlyout
+                                        width: 420
+                                        text: root.pluginWarningText(modelData)
+                                        buttonBox: Button {
+                                            icon.name: "ic_fluent_copy_20_regular"
+                                            text: qsTr("Copy")
+                                            onClicked: {
+                                                if (UtilsBackend.copyToClipboard(pluginWarningFlyout.text)) {
+                                                    floatLayer.createInfoBar({
+                                                        severity: Severity.Success,
+                                                        text: qsTr("Copied"),
+                                                    })
+                                                }
+                                            }
+                                        }
                                     }
 
                                 }
