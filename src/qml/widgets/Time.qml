@@ -16,7 +16,6 @@ Widget {
         "minute": 0,
         "second": 0
     }
-    width: 167 //676767
 
     property int titleMode: 0
 
