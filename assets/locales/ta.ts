@@ -238,12 +238,12 @@ Your settings and schedule are kept.</source>
 <context>
     <name>AppCentral</name>
     <message>
-        <location filename="../../src/core/central.py" line="716"/>
+        <location filename="../../src/core/central.py" line="722"/>
         <source>Safe mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="720"/>
+        <location filename="../../src/core/central.py" line="726"/>
         <source>Class Widgets started in safe mode. Third-party plugins and themes were skipped; your settings and schedule are used as usual.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2777,23 +2777,23 @@ If translations are missing after a theme change, please restart</source>
 <context>
     <name>PluginManager</name>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="123"/>
+        <location filename="../../src/core/plugin/manager.py" line="129"/>
         <source>Incompatible</source>
         <extracomment>归因结论：这次崩溃是不是由某个插件引发。 扫描/加载过程中失败的插件，供 PluginManager 通知与诊断使用。</extracomment>
         <translation>பொருந்தாதது</translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="127"/>
+        <location filename="../../src/core/plugin/manager.py" line="133"/>
         <source>{count} incompatible plugin(s) have been loaded, which may cause unknown issues.</source>
         <translation>{count} பொருந்தாத செருகுநிரல்கள் (கள்) ஏற்றப்பட்டுள்ளன, இது அறியப்படாத சிக்கல்களை ஏற்படுத்தக்கூடும்.</translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="189"/>
+        <location filename="../../src/core/plugin/manager.py" line="204"/>
         <source>Some plugins failed to load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="193"/>
+        <location filename="../../src/core/plugin/manager.py" line="208"/>
         <source>{count} plugin(s) could not be loaded and were skipped: {names}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3137,7 +3137,7 @@ Do you want to %3 this plugin?</source>
         <translation>இறக்குமதி</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="379"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="385"/>
         <source>This plugin requires API version %1, but current API version is %2. 
 It&apos;s incompatible and may cause unexpected issues.</source>
         <translation>இந்த செருகுநிரலுக்கு பநிஇ பதிப்பு %1 தேவைப்படுகிறது, ஆனால் தற்போதைய பநிஇ பதிப்பு %2 ஆகும். 
@@ -3250,13 +3250,13 @@ It&apos;s incompatible and may cause unexpected issues.</source>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="254"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="389"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="395"/>
         <source>Enabled</source>
         <translation>இயக்கப்பட்டது</translation>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="257"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="389"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="395"/>
         <source>Disabled</source>
         <translation>முடக்கப்பட்டது</translation>
     </message>
@@ -3266,42 +3266,47 @@ It&apos;s incompatible and may cause unexpected issues.</source>
         <translation>உள்ளமைக்கப்பட்ட</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="410"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="338"/>
+        <source>Debug</source>
+        <translation type="unfinished">பிழைத்திருத்தம்</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="416"/>
         <source>Update</source>
         <translation type="unfinished">புதுப்பிப்பு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="421"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="427"/>
         <source>Open In</source>
         <translation>உள்ளே திற</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="424"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
         <source>Finder</source>
         <translation>கண்டுபிடிப்பாளர்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="424"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
         <source>File Explorer</source>
         <translation>கோப்பு எக்ச்ப்ளோரர்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="429"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="435"/>
         <source>Open Failed</source>
         <translation>திறக்க முடியவில்லை</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="436"/>
         <source>Failed to open the plugin folder.</source>
         <translation>செருகுநிரல் கோப்புறையைத் திறக்க முடியவில்லை.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="439"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="445"/>
         <source>External Online Repository</source>
         <translation>வெளிப்புற நிகழ்நிலை களஞ்சியம்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="447"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="453"/>
         <source>Uninstall</source>
         <translation>நிறுவல் நீக்கவும்</translation>
     </message>
@@ -4738,27 +4743,27 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../../src/core/central.py" line="164"/>
+        <location filename="../../src/core/central.py" line="165"/>
         <source>Settings</source>
         <translation type="unfinished">அமைப்புகள்</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="170"/>
+        <location filename="../../src/core/central.py" line="171"/>
         <source>Schedules</source>
         <translation type="unfinished">அட்டவணைகள்</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="178"/>
+        <location filename="../../src/core/central.py" line="179"/>
         <source>Plugin Plaza</source>
         <translation type="unfinished">செருகுநிரல் பிளாசா</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="184"/>
+        <location filename="../../src/core/central.py" line="185"/>
         <source>Reschedule Day</source>
         <translation type="unfinished">மறு அட்டவணை நாள்</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="190"/>
+        <location filename="../../src/core/central.py" line="191"/>
         <source>Class Swap</source>
         <translation type="unfinished">வகுப்பு இடமாற்று</translation>
     </message>
