@@ -243,7 +243,7 @@ Widget {
                 id: titleLabel
                 color: "#FFF"
                 text: editMode || !root.enabled ? qsTr("No notification yet") : notificationTitle
-                maximumWidth: 150
+                maximumWidth: miniMode ? 100 : 160
                 speed: 100
             }
             Rectangle {
@@ -256,6 +256,7 @@ Widget {
                 id: messageLabel
                 color: "#FFF"
                 text: notificationMessage
+                maximumWidth: miniMode ? 240 :  320
                 speed: 100
             }
         }
