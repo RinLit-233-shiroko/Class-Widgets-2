@@ -11,7 +11,7 @@
 
 开发虚拟环境里的工具和未进入产物的包不会写入。
 
-Windows 清单放在 `dist/Class Widgets 2/plugin-runtime.json`，macOS 放在 `.app/Contents/Resources/plugin-runtime.json`，同时作为 Release 资产 `plugin-runtime-<OS>-<ARCH>.json` 上传。SDK 自动读取本机宿主清单；CI 用 `cw-plugin-pack --host-manifest <file>` 或 `CW_HOST_MANIFEST` 指定。
+Windows 清单放在 `dist/Class Widgets 2/plugin-runtime.json`，macOS 放在 `.app/Contents/Resources/plugin-runtime.json`，同时作为 Release 资产 `plugin-runtime-<OS>-<ARCH>.json` 上传。SDK 默认读取最新两个正式版和两个预发布版的同平台清单。
 
 ## 清单示例
 
@@ -28,4 +28,4 @@ Windows 清单放在 `dist/Class Widgets 2/plugin-runtime.json`，macOS 放在 `
 }
 ```
 
-`provides` 使用规范化发行版名，`python` 用于匹配打包环境；完整清单还包含 `generated_at`。SDK 将这些包作为 pip constraints 解析依赖，解析后跳过宿主已有的发行版；清单缺失、损坏、运行环境不匹配或约束冲突时，仅警告并回退为完整打包。
+`provides` 使用规范化发行版名，`python` 用于匹配打包环境。SDK 只排除可用清单中同名同版本的包；最新正式版无清单时回退完整打包。
