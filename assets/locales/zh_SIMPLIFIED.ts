@@ -2787,23 +2787,23 @@ If translations are missing after a theme change, please restart</source>
 <context>
     <name>PluginManager</name>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="129"/>
+        <location filename="../../src/core/plugin/manager.py" line="130"/>
         <source>Incompatible</source>
         <extracomment>归因结论：这次崩溃是不是由某个插件引发。 扫描/加载过程中失败的插件，供 PluginManager 通知与诊断使用。</extracomment>
         <translation>不合适</translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="133"/>
+        <location filename="../../src/core/plugin/manager.py" line="134"/>
         <source>{count} incompatible plugin(s) have been loaded, which may cause unknown issues.</source>
         <translation>发现 {count} 个屁股可能不合适Class Widgets，运行过程中可能会把 Class Widgets 弄坏。</translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="204"/>
+        <location filename="../../src/core/plugin/manager.py" line="206"/>
         <source>Some plugins failed to load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/plugin/manager.py" line="208"/>
+        <location filename="../../src/core/plugin/manager.py" line="210"/>
         <source>{count} plugin(s) could not be loaded and were skipped: {names}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3102,7 +3102,7 @@ Do you want to %3 this plugin?</source>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="43"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="219"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="269"/>
         <source>Success</source>
         <translation>成功人士</translation>
     </message>
@@ -3121,7 +3121,12 @@ Do you want to %3 this plugin?</source>
         <translation>丢不掉这个屁股。更换电脑可以解决99%的问题。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="196"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="205"/>
+        <source>Updates and downloads</source>
+        <translation type="unfinished">上日期和下崽</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="246"/>
         <source>Your plugins</source>
         <translation>你的屁股们</translation>
     </message>
@@ -3130,24 +3135,24 @@ Do you want to %3 this plugin?</source>
         <translation type="vanished">获取屁股</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="209"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="259"/>
         <source>Search for plugins</source>
         <translation>寻找心仪的屁股</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="229"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="279"/>
         <source>The selected plugin could not be imported.
 </source>
         <translation>这个屁股没法用
 </translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="238"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="288"/>
         <source>Import</source>
         <translation>❤️插入❤️</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="385"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="172"/>
         <source>This plugin requires API version %1, but current API version is %2. 
 It&apos;s incompatible and may cause unexpected issues.</source>
         <translation>这个屁股需要接口版本%1，但现在接口版本为%2。
@@ -3170,7 +3175,7 @@ It&apos;s incompatible and may cause unexpected issues.</source>
         <translation type="vanished">前往“屁股商城”</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="228"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="278"/>
         <source>Import Failed</source>
         <translation>导入不了</translation>
     </message>
@@ -3213,110 +3218,130 @@ It&apos;s incompatible and may cause unexpected issues.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="139"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="163"/>
+        <source>load</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="165"/>
+        <source>This plugin is enabled but failed to load during %1:
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="189"/>
         <source>Plugin Plaza</source>
         <translation>屁股超市</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="141"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="191"/>
         <source>Unavailable in safe mode: Plugin Plaza needs the plugins it manages to be loaded.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="142"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="192"/>
         <source>Manage plugin downloads and updates</source>
         <translation>管理屁股下崽和上日期</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="155"/>
         <source>Downloads</source>
-        <translation>下崽</translation>
+        <translation type="vanished">下崽</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="163"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="213"/>
         <source>Automatically check for plugin updates</source>
         <translation>自动检查屁股换新</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="165"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="178"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="215"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="228"/>
         <source>Unavailable in safe mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="176"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="226"/>
         <source>Automatically install plugin updates</source>
         <translation>自动换新屁股</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="220"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="270"/>
         <source>The plugin import has been queued. Restart to apply it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="251"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="301"/>
         <source>All</source>
         <translation>我！全！都！要！</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="254"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="395"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="304"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="455"/>
         <source>Enabled</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="257"/>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="395"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="307"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="455"/>
         <source>Disabled</source>
         <translation>关掉</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="332"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="382"/>
         <source>Built-in</source>
         <translation>内脏</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="338"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="388"/>
         <source>Debug</source>
         <translation type="unfinished">你不会用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="416"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="439"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="444"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="476"/>
         <source>Update</source>
         <translation>上日期</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="427"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="487"/>
         <source>Open In</source>
         <translation>在别的地方用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="490"/>
         <source>Finder</source>
         <translation>访达</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="430"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="490"/>
         <source>File Explorer</source>
         <translation>桌面窗口管理器</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="435"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="495"/>
         <source>Open Failed</source>
         <translation>打不开</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="436"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="496"/>
         <source>Failed to open the plugin folder.</source>
         <translation>打不开屁股所在的文件袋。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="445"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="505"/>
         <source>External Online Repository</source>
         <translation>外面的线上裤子</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="453"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/Plugins.qml" line="513"/>
         <source>Uninstall</source>
         <translation>全部丢掉</translation>
     </message>
