@@ -203,3 +203,8 @@ wer-kernel-*/
 .cwplugin_backups/
 tests
 scripts
+
+# Release helper scripts that are part of the source tree.
+!scripts/
+scripts/*
+!scripts/generate_plugin_runtime_manifest.py
