@@ -47,9 +47,12 @@ QQW.Window {
             || Configs.data.interactions.hide.action === "floating_widget")
 
     onMouseHoveredChanged: {
-        root.flags = mouseHovered
-            ? root.flags | Qt.WindowTransparentForInput
-            : root.flags & ~Qt.WindowTransparentForInput
+        // 仅 Windows 生效：Wayland 下改 flags 会重建表面，冲掉 setMask 的输入区域
+        if (Qt.platform.os === "windows") {
+            root.flags = mouseHovered
+                ? root.flags | Qt.WindowTransparentForInput
+                : root.flags & ~Qt.WindowTransparentForInput
+        }
     }
 
     //background
