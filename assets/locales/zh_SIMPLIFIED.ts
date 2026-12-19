@@ -6883,7 +6883,7 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation>无人在意</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="269"/>
+        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="270"/>
         <source>Dynamic Notification</source>
         <translation>更优雅的QQ消息</translation>
     </message>

@@ -7156,7 +7156,7 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation type="unfinished">まだ通知はありません</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="269"/>
+        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="270"/>
         <source>Dynamic Notification</source>
         <translation type="unfinished">ダイナミック通知</translation>
     </message>
