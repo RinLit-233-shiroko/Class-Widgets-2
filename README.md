@@ -56,7 +56,6 @@ Class Widgets 2 是新一代的电子化课程表展示工具，基于比前代�
 欢迎开发者为 Class Widgets 2 开发插件！
 - [Class Widgets SDK](https://github.com/Class-Widgets/class-widgets-sdk)
 - [Class Widgets 插件模板 v2](https://github.com/Class-Widgets/plugin-template-v2)
-- [插件运行时依赖清单](docs/plugin-runtime-manifest.md)
 
 ## 社区
 在参与社区活动时，请遵守 [行为准则](/CODE_OF_CONDUCT.md)。
