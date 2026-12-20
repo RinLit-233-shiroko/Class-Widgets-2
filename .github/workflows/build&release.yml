@@ -196,15 +196,7 @@ jobs:
         run: |
           set -euo pipefail
           ASSET="dist/plugin-runtime-${RUNNER_OS}-${RUNNER_ARCH}.json"
-          uv run python scripts/generate_plugin_runtime_manifest.py --output "$ASSET"
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            cp "$ASSET" "dist/Class Widgets 2/plugin-runtime.json"
-          elif [[ "$RUNNER_OS" == "macOS" ]]; then
-            mkdir -p "dist/Class Widgets 2.app/Contents/Resources"
-            cp "$ASSET" "dist/Class Widgets 2.app/Contents/Resources/plugin-runtime.json"
-            # Refresh PyInstaller's ad-hoc signature after changing the bundle.
-            codesign --force --deep --sign - "dist/Class Widgets 2.app"
-          fi
+          uv run python .github/tools/generate_plugin_runtime_manifest.py --output "$ASSET"
 
       - name: 📦 Zip build (Windows)
         if: runner.os == 'Windows'

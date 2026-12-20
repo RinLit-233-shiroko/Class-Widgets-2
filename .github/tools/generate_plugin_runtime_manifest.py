@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate plugin-runtime.json from the runtime dependency closure and frozen build."""
+"""从冻结产物生成插件运行时依赖清单。
+
+pyproject.toml 只说明要安装哪些依赖，PyInstaller 会按实际 import 裁剪。
+所以这里在构建完成后核对 PYZ/dist，只保留真正进了产物的包。
+"""
 
 from __future__ import annotations
 
@@ -20,7 +24,7 @@ from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = 1
 MANIFEST_KIND = "class-widgets-2-plugin-runtime"
 
