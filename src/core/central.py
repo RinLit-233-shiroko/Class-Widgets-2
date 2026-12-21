@@ -3,59 +3,68 @@ from __future__ import annotations
 import sys
 import time
 from enum import Enum, auto
-from typing import Any, Optional, TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
-from PySide6.QtCore import QCoreApplication, QObject, Property, Signal, Slot, QPoint, QProcess, QTimer
+from loguru import logger
+from PySide6.QtCore import (
+    Property,
+    QCoreApplication,
+    QObject,
+    QPoint,
+    QProcess,
+    QTimer,
+    Signal,
+    Slot,
+)
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication
-from loguru import logger
 
 from src.bootstrap import get_dev_launch_options
 from src.core import CONFIGS_PATH, QML_PATH
-from src.core.storage.directories import PathManager, LOGS_PATH, SCHEDULES_PATH
-from src.core.storage.migration import prepare_work_directory
-from src.core.utils.platform import PlatformIntegration
-from src.core.themes.recovery import ThemeRecoveryController
 from src.core.crash import CrashHandler, CrashReport, PluginRecord
+from src.core.storage.directories import LOGS_PATH, SCHEDULES_PATH, PathManager
+from src.core.storage.migration import prepare_work_directory
+from src.core.themes.recovery import ThemeRecoveryController
+from src.core.utils.platform import PlatformIntegration
 from src.core.utils.safe_mode import safe_mode_requested
 
 if TYPE_CHECKING:
+    from src.core.automations.manager import AutomationManager
     from src.core.notification.manager import NotificationManager, NotificationService
     from src.core.plugin.api import PluginAPI
     from src.core.plugin.manager import PluginManager
-    from src.core.schedule import ScheduleRuntime, ScheduleManager
+    from src.core.schedule import ScheduleManager, ScheduleRuntime
     from src.core.schedule.editor import ScheduleEditor
     from src.core.schedule.swapper import ClassSwapManager
     from src.core.themes import ThemeManager
     from src.core.timer import UnionUpdateTimer
     from src.core.updater.bridge import UpdaterBridge
     from src.core.utils import AppTranslator, UtilsBackend
-    from src.core.widgets import WidgetsWindow, WidgetListModel
-    from src.core.automations.manager import AutomationManager
+    from src.core.widgets import WidgetListModel, WidgetsWindow
     from src.core.windows.manager import AppWindowManager
     from src.core.windows.tray import TrayIcon
 
 # runtime imports
+from src.core.automations.manager import AutomationManager
+from src.core.config.manager import ConfigManager
 from src.core.notification import (
     NotificationData,
     NotificationLevel,
     NotificationManager,
     NotificationService,
 )
-from src.core.config.manager import ConfigManager
 from src.core.plugin.api import PluginAPI
 from src.core.plugin.manager import PluginManager
-from src.core.schedule import ScheduleRuntime, ScheduleManager
+from src.core.schedule import ScheduleManager, ScheduleRuntime
 from src.core.schedule.editor import ScheduleEditor
 from src.core.schedule.swapper import ClassSwapManager
 from src.core.themes import ThemeManager
 from src.core.timer import UnionUpdateTimer
 from src.core.updater import UpdaterBridge
 from src.core.utils import AppTranslator, UtilsBackend
-from src.core.utils.instance_locker import SingleInstanceGuard
-from src.core.widgets import WidgetsWindow, WidgetListModel
-from src.core.automations.manager import AutomationManager
+from src.core.widgets import WidgetListModel, WidgetsWindow
 from src.core.windows.manager import AppWindowManager
+from src.core.windows.wake import WakeController
 
 
 class QmlContextWindow(Protocol):
@@ -71,15 +80,16 @@ class StartupState(Enum):
 
 
 class AppCentral(QObject):  # Class Widgets 的中枢
-    _instance: Optional[AppCentral] = None
+    _instance: AppCentral | None = None
     _BUILTIN_SHORTCUT_NAMES = {
         "com.classwidgets.settings": "Settings",
         "com.classwidgets.schedules": "Schedules",
         "com.classwidgets.plugin-plaza": "Plugin Plaza",
         "com.classwidgets.reschedule-day": "Reschedule Day",
         "com.classwidgets.class-swap": "Class Swap",
+        "com.classwidgets.fully-hide": "Completely Hide",
     }
-    
+
     updated = Signal()
     initialized = Signal()
     togglePanel = Signal(QPoint)
@@ -90,7 +100,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
 
     def __init__(self) -> None:  # 初始化
         super().__init__()
-        
+
         # Singleton pattern - store instance
         if AppCentral._instance is not None:
             raise RuntimeError("AppCentral is a singleton. Use AppCentral.instance() instead.")
@@ -131,7 +141,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
 
     def _initialize_cores(self) -> None:
         """初始化核心"""
-        self.app_instance: Optional[QApplication] = QApplication.instance()
+        self.app_instance: QApplication | None = QApplication.instance()
         self.path_manager: PathManager = PathManager()  # 统一路径管理
         self.configs: ConfigManager = ConfigManager(path=CONFIGS_PATH, filename="configs.json")
         if self._safe_mode:
@@ -141,8 +151,14 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             )
         self.theme_manager: ThemeManager = ThemeManager(self)
         self.widgets_model: WidgetListModel = WidgetListModel(self)
-        self.tray_icon: Optional[TrayIcon] = None
+        self.tray_icon: TrayIcon | None = None
         self.window_manager: AppWindowManager = AppWindowManager(self)
+        self.wake_controller: WakeController = WakeController(
+            self.configs,
+            lambda: getattr(self, "widgets_window", None),
+            self,
+        )
+        self.wake_controller.panelRequested.connect(self.togglePanel)
 
     def _initialize_notification(self) -> None:
         """初始化通知系统"""
@@ -191,6 +207,12 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             QCoreApplication.translate("Shortcuts", "Class Swap"),
             "ic_fluent_arrow_swap_20_regular",
             self.window_manager.open_class_swap,
+        )
+        shortcuts.register_shortcut(
+            "com.classwidgets.fully-hide",
+            QCoreApplication.translate("Shortcuts", "Completely Hide"),
+            "ic_fluent_slide_hide_20_regular",
+            self.wake_controller.toggleFullyHide,
         )
 
     def _request_reschedule_day_shortcut(self) -> bool:
@@ -264,6 +286,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
 
             self._load_runtime()  # 加载运行时(以及插件)
             self._init_tray_icon()  # 初始化托盘图标
+            self.wake_controller.sync_hotkey()  # 按当前配置注册唤醒全局热键
             self._run_utils()
         except Exception as error:
             self._startup_state = StartupState.FAILED
@@ -354,6 +377,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             ("auxiliary window release", lambda: self.window_manager.release_all()),
             ("plugin cleanup", lambda: self.plugin_manager.cleanup()),
             ("RinUI theme cleanup", lambda: self.widgets_window.theme_manager.clean_up()),
+            ("global hotkey cleanup", self.wake_controller.cleanup),
             ("tray icon cleanup", lambda: self._cleanup_tray_icon()),
             ("single instance lock release", lambda: self.instance_guard.release()),
             ("crash handler uninstall", self.crash_handler.uninstall),
@@ -373,7 +397,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
     def notification(self) -> QObject:
         return self._notification
 
-    notification: "NotificationManager[ConfigManager]"
+    notification: NotificationManager
 
     @Property(QObject, notify=initialized)
     def scheduleEditor(self) -> QObject:  # 课程表编辑器
@@ -405,7 +429,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
 
     @Slot()
     @Slot(str)
-    def restart(self, extra_argument: Optional[str] = None):
+    def restart(self, extra_argument: str | None = None):
         if self._restart_requested:
             return
 
@@ -541,6 +565,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         from src.core.windows.tray import TrayIcon
 
         self.tray_icon = TrayIcon()
+        self.tray_icon.leftClicked.connect(self.wake_controller.on_tray_left_clicked)
         self.tray_icon.togglePanel.connect(self._on_tray_toggle)
 
     def _cleanup_tray_icon(self) -> None:
@@ -569,6 +594,10 @@ class AppCentral(QObject):  # Class Widgets 的中枢
 
     def _on_tray_toggle(self, pos: QPoint) -> None:
         self.togglePanel.emit(pos)
+
+    @Property(QObject, constant=True)
+    def wake(self) -> QObject:
+        return self.wake_controller
 
     @Slot()
     def openDebugger(self) -> None:
@@ -673,7 +702,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         to_string = getattr(icon, "toString", None)
         if callable(to_string):
             try:
-                return str(to_string())
+                return str(to_string)
             except Exception:
                 logger.exception("Failed to convert a plugin icon URL")
                 return ""

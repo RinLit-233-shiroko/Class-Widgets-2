@@ -42,9 +42,13 @@ QQW.Window {
     property bool initialized: false
     property alias editMode: widgetsLoader.editMode
     property bool mouseHovered: false
+    property bool wakeActive: AppCentral.wake.active
+    property bool wakeClosing: AppCentral.wake.closing
+    property bool fullyHidden: Configs.data.interactions.fully_hide === true
     property bool isFloatingMode: Configs.data.interactions.hide.state
         && (Configs.data.interactions.tapped_action === "floating_widget"
             || Configs.data.interactions.hide.action === "floating_widget")
+        && !fullyHidden && !wakeActive
 
     onMouseHoveredChanged: {
         root.flags = mouseHovered
@@ -56,15 +60,22 @@ QQW.Window {
     Rectangle {
         id: background
         anchors.fill: parent
-        visible: editMode
+        visible: editMode || wakeActive
         color: "black"
-        opacity: editMode? 0.25 : 0
+        opacity: editMode ? 0.25 : (wakeActive ? (wakeClosing ? 0 : 0.15) : 0)
         Behavior on opacity {
             NumberAnimation {
                 duration: 200
                 easing.type: Easing.InOutQuad
             }
         }
+    }
+
+    Shortcut {
+        sequences: ["Esc"]
+        enabled: root.wakeActive && !root.wakeClosing
+        autoRepeat: false
+        onActivated: AppCentral.wake.exit()
     }
 
     Timer {
@@ -79,6 +90,17 @@ QQW.Window {
         target: AppCentral
         function onTogglePanel(pos) {
             trayPanel.raise()
+        }
+    }
+
+    Connections {
+        target: AppCentral.wake
+        function onActiveChanged() {
+            root.updateLayer()
+            if (AppCentral.wake.active) {
+                root.raise()
+                root.requestActivate()
+            }
         }
     }
 
@@ -99,11 +121,15 @@ QQW.Window {
         // 坐标控制迁移到WidgetsContainer
 
         // 鼠标悬浮隐藏
-        opacity: mouseHovered ? 0.25
+        opacity: wakeActive ? ((wakeClosing && fullyHidden) ? 0 : 1)
+            : mouseHovered ? 0.25
             : editMode ? 1
             : hide ? 0.75 : 1
 
         onWidgetTapped: {
+            // 唤醒期间是临时查看状态，点击小组件不改写隐藏或迷你模式配置
+            if (root.wakeActive)
+                return
             // 点击小组件：根据 tapped_action 决定隐藏或切换迷你模式
             if (Configs.data.interactions.tapped_action === "mini_mode") {
                 if (!Configs.isKeyLocked("preferences.mini_mode"))
@@ -139,6 +165,20 @@ QQW.Window {
             if (!Configs.isKeyLocked("interactions.hide.state"))
                 Configs.set("interactions.hide.state", false)
         }
+    }
+
+    // 唤醒时点击灰色空白处退出；落在小组件上的按下事件交还给下层小组件处理。
+    MouseArea {
+        id: wakeDismissArea
+        anchors.fill: parent
+        z: 2000
+        visible: root.wakeActive && !root.wakeClosing && !root.editMode
+        acceptedButtons: Qt.LeftButton
+        onPressed: (mouse) => {
+            if (AppCentral.wake.isPointOverWidget(mouse.x, mouse.y))
+                mouse.accepted = false
+        }
+        onClicked: AppCentral.wake.exit()
     }
 
     TrayPanel {
@@ -177,6 +217,11 @@ QQW.Window {
     }
 
     function updateLayer() {
+        if (AppCentral.wake.active) {
+            root.flags &= ~Qt.WindowStaysOnBottomHint
+            root.flags |= Qt.WindowStaysOnTopHint
+            return
+        }
         switch (Configs.data.preferences.widgets_layer) {
             case "top":
                 root.flags &= ~Qt.WindowStaysOnBottomHint
@@ -185,6 +230,9 @@ QQW.Window {
             case "bottom":
                 root.flags &= ~Qt.WindowStaysOnTopHint
                 root.flags |= Qt.WindowStaysOnBottomHint
+                break
+            case "normal":
+                root.flags &= ~(Qt.WindowStaysOnTopHint | Qt.WindowStaysOnBottomHint)
                 break
         }
     }

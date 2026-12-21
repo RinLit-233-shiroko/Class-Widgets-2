@@ -1,14 +1,13 @@
 from __future__ import annotations
 
+import platform
 from typing import TYPE_CHECKING
 
 from loguru import logger
 
-from .base import AutomationTask
+from ..config.model import AutoHideAction
 from ..schedule import EntryType
-from ..config.model import TapAction
-
-import platform
+from .base import AutomationTask
 
 if TYPE_CHECKING:
     from src.core.central import AppCentral
@@ -16,9 +15,10 @@ if TYPE_CHECKING:
 IS_WINDOWS = platform.system() == "Windows"
 
 if IS_WINDOWS:
-    import win32gui
-    import win32con
     import ctypes
+
+    import win32con
+    import win32gui
 
     SYSTEM_WINDOW_CLASSES = {
         "Progman",  # 桌面
@@ -47,7 +47,7 @@ if IS_WINDOWS:
 
 
 class AutoHideTask(AutomationTask):
-    def __init__(self, app_central: "AppCentral") -> None:
+    def __init__(self, app_central: AppCentral) -> None:
         super().__init__(app_central)
 
         self.runtime = app_central.runtime
@@ -57,7 +57,7 @@ class AutoHideTask(AutomationTask):
         self.previous_state: bool = False
         self._fullscreen_window: int | None = None
         self._os_hiding: bool = False  # 当前是否因最大化/全屏而被自动隐藏
-        
+
         # Check initial state on startup
         if self.app_central.configs.interactions.hide.in_class:
             self.on_schedule_changed(self.runtime.current_status)
@@ -103,12 +103,18 @@ class AutoHideTask(AutomationTask):
     def _restore_hidden(self) -> bool:
         """若小组件正处于自动隐藏状态则恢复显示，返回是否真的恢复了。"""
         cfg = self.app_central.configs.interactions.hide
-        if cfg.action == TapAction.MINI_MODE:
+        if cfg.action == AutoHideAction.MINI_MODE:
             if not self.app_central.configs.preferences.mini_mode:
                 return False
             if self.app_central.configs.isKeyLocked("preferences.mini_mode"):
                 return False
             self.app_central.configs.preferences.mini_mode = False
+        elif cfg.action == AutoHideAction.FULLY_HIDE:
+            if not self.app_central.configs.interactions.fully_hide:
+                return False
+            if self.app_central.configs.isKeyLocked("interactions.fully_hide"):
+                return False
+            self.app_central.configs.interactions.fully_hide = False
         else:
             if not cfg.state:
                 return False
@@ -122,10 +128,12 @@ class AutoHideTask(AutomationTask):
     def _hide(self, state: bool) -> None:
         """隐藏窗口"""
         action = self.app_central.configs.interactions.hide.action
-        if action == TapAction.MINI_MODE:  # mini模式
+        if action == AutoHideAction.MINI_MODE:  # mini模式
             # if not self.app_central.configs.isKeyLocked("preferences.mini_mode"):
             self.app_central.configs.preferences.mini_mode = state
-        elif action in (TapAction.HIDE, TapAction.FLOATING_WIDGET):
+        elif action == AutoHideAction.FULLY_HIDE:  # 全部隐藏
+            self.app_central.configs.interactions.fully_hide = state
+        elif action in (AutoHideAction.HIDE, AutoHideAction.FLOATING_WIDGET):
             # if not self.app_central.configs.isKeyLocked("interactions.hide.state"):
             self.app_central.configs.interactions.hide.state = state
 

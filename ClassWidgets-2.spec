@@ -59,8 +59,16 @@ base_hiddenimports = [
     'winsound',
 ]
 
+# 动态收集 pynput 后端模块（_win32 / _darwin / _xorg 等均为按平台动态导入）
+try:
+    pynput_hiddenimports = collect_submodules('pynput')
+except Exception:
+    pynput_hiddenimports = []
+
 # 合并去重
-combined_hiddenimports = list(set(base_hiddenimports) | all_stdlib_imports)
+combined_hiddenimports = list(
+    set(base_hiddenimports) | all_stdlib_imports | set(pynput_hiddenimports)
+)
 # ===============================================================
 
 a = Analysis(

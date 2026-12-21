@@ -2,6 +2,7 @@
 
 Loader {
     id: loader
+    objectName: "widgetLoader"
 
     property string widgetSource: model.qmlPath
     property bool editMode: false

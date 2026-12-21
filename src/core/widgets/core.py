@@ -1,14 +1,13 @@
 ﻿from pathlib import Path
-from PySide6.QtCore import QObject, Signal, QRect, QPointF, Qt, QTimer
-from PySide6.QtGui import QRegion, QCursor
+
 from loguru import logger
+from PySide6.QtCore import QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QCursor, QRegion
 
 from src.core import QML_PATH
 from src.core.storage.directories import CW_PATH
-
-from src.core.themes.manager import DEFAULT_THEME_ID
-
 from src.core.themes.interceptor import ThemeUrlInterceptor
+from src.core.themes.manager import DEFAULT_THEME_ID
 from src.core.windows.windows import ReleasableWindow
 
 
@@ -27,14 +26,18 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self.qml_main_path = Path(QML_PATH / "MainInterface.qml")
         self.interactive_rect = QRegion()
         self._mask_update_pending = False
+        self._mask_fallback_retries = 0
         self._qml_ready = False
-        
+
         # 初始化主题拦截器
         self.interceptor = ThemeUrlInterceptor(self)
         self.engine.setUrlInterceptor(self.interceptor)
 
         self.engine.objectCreated.connect(self.on_qml_ready, type=Qt.ConnectionType.QueuedConnection)
         self.engine.warnings.connect(self._on_qml_warnings)
+
+        self.app_central.wake_controller.activeChanged.connect(self._on_wake_active_changed)
+        self.app_central.wake_controller.fullyHideChanged.connect(self._on_fully_hide_changed)
 
     def _start_listening(self):
         self.timer = QTimer(self)
@@ -59,7 +62,15 @@ class WidgetsWindow(ReleasableWindow, QObject):
         try:
             self.app_central.theme_manager.themeChanged.disconnect(self.on_theme_changed)
         except (RuntimeError, TypeError):
-            pass
+            logger.debug("Theme changed signal was not connected")
+        try:
+            self.app_central.wake_controller.activeChanged.disconnect(self._on_wake_active_changed)
+        except (RuntimeError, TypeError):
+            logger.debug("Wake state signal was not connected")
+        try:
+            self.app_central.wake_controller.fullyHideChanged.disconnect(self._on_fully_hide_changed)
+        except (RuntimeError, TypeError):
+            logger.debug("Fully hide signal was not connected")
         super().release()
 
     def _load_with_theme(self):
@@ -236,6 +247,16 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self._mask_update_pending = True
         QTimer.singleShot(0, self.update_mask)
 
+    def _on_wake_active_changed(self):
+        if self.root_window and self.app_central.wake_controller.active:
+            # 唤醒时清除悬停穿透状态，保证灰背景与小部件都能接收输入。
+            self.root_window.setProperty("mouseHovered", False)
+            self.accepts_input = True
+        self.schedule_mask_update()
+
+    def _on_fully_hide_changed(self, _hidden: bool):
+        self.schedule_mask_update()
+
     # 裁剪窗口
     def update_mask(self):
         self._mask_update_pending = False
@@ -252,33 +273,40 @@ class WidgetsWindow(ReleasableWindow, QObject):
 
         menu_show = widgets_loader.property("menuVisible") or False
         edit_mode = widgets_loader.property("editMode") or False
+        wake_active = bool(self.app_central.wake_controller.active)
         if menu_show or edit_mode:
-            self.interactive_rect = QRegion()
+            if not wake_active:
+                self.interactive_rect = QRegion()
             self.root_window.setMask(QRegion())
             return
 
+        # 全部隐藏且未唤醒：直接收成最小区域，避免空跑 QML 树遍历与兜底重试。
+        if not wake_active and self.app_central.configs.interactions.fully_hide:
+            self._mask_fallback_retries = 0
+            self._apply_empty_mask()
+            return
+
         # 小组件在 WidgetsLayout（水平 ListView）中。ListView 会把 delegate 挂到自己的
-        # contentItem 下，层级不固定，因此递归搜查带 widgetIndex 属性的项。
-        # 位置用 mapToScene 换算，自动处理 contentItem 偏移。
+        # contentItem 下，层级不固定，因此递归搜查承载小组件内容的 WidgetLoader。
+        # 用 loader 的实际场景矩形（mapRectToScene）而不是外层 delegate 的宽度：
+        # 入场动画期间 delegate 宽度随 growFactor 收缩，而可见组件仍按缩放渲染并可能溢出
+        # delegate 边界，只有 loader 的映射矩形能准确对齐视觉位置。
         widgets_layout = widgets_loader.findChild(QObject, "widgetsFlow")
+        found = False
         if widgets_layout:
             def visit(item):
                 for child in item.childItems():
-                    if child.property("widgetIndex") is not None:
+                    if child.objectName() == "widgetLoader":
                         if child.width() <= 0 or child.height() <= 0 or not child.isVisible():
                             continue
-                        scene_pos = child.mapToScene(QPointF(0.0, 0.0))
-                        rect = QRect(
-                            int(scene_pos.x()),
-                            int(scene_pos.y()),
-                            int(child.width()),
-                            int(child.height()),
+                        scene_rect = child.mapRectToScene(
+                            QRectF(0.0, 0.0, child.width(), child.height())
                         )
+                        rect = scene_rect.toAlignedRect()
                         yield rect
                     else:
                         yield from visit(child)
 
-            found = False
             for rect in visit(widgets_layout):
                 found = True
                 mask = mask.united(QRegion(rect))
@@ -296,6 +324,14 @@ class WidgetsWindow(ReleasableWindow, QObject):
                         layout_w,
                         layout_h,
                     )))
+                # 小组件容器刚从隐藏恢复时，子项的 isVisible 可能尚未刷新，
+                # 导致本轮只拿到兜底矩形；稍后重算，直到拿到真实 delegate 几何。
+                if self._mask_fallback_retries < 20:
+                    self._mask_fallback_retries += 1
+                    QTimer.singleShot(50, self.update_mask)
+
+        if found:
+            self._mask_fallback_retries = 0
 
         # 浮窗区域加入 mask
         floating_container = self.root_window.findChild(QObject, "floatingWidgetContainer")
@@ -310,6 +346,12 @@ class WidgetsWindow(ReleasableWindow, QObject):
                 rect = QRect(fw_x, fw_y, fw_w, fw_h)
                 mask = mask.united(QRegion(rect))
 
+        if wake_active:
+            # 唤醒时窗口整体不裁剪，但记录小组件区域供 QML 判断点击是否落在组件上。
+            self.interactive_rect = mask
+            self.root_window.setMask(QRegion())
+            return
+
         self.interactive_rect = mask
         if mask.isEmpty():
             # setMask(QRegion()) clears the native mask, which makes the
@@ -318,7 +360,16 @@ class WidgetsWindow(ReleasableWindow, QObject):
             mask = QRegion(QRect(0, 0, 1, 1))
         self.root_window.setMask(mask)
 
+    def is_point_over_widget(self, x: int, y: int) -> bool:
+        """判断窗口坐标是否落在小组件（或浮窗）的实际可见区域内。"""
+        if not self.app_central.wake_controller.active or not self.root_window:
+            return False
+        # update_mask 在唤醒时已按 loader 实际几何计算 interactive_rect
+        return self.interactive_rect.contains(QPoint(int(x), int(y)))
+
     def update_mouse_state(self):
+        if self.app_central.wake_controller.active:
+            return
         if not self.interactive_rect:
             return  # 没有 mask 就不处理
         if not self.app_central.configs.interactions.hover_fade:

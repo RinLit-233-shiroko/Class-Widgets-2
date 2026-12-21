@@ -117,6 +117,7 @@ TutorialComponents.TutorialPage {
                     ListElement { text: qsTr("Hide Widgets"); value: "hide" }
                     ListElement { text: qsTr("Switch to mini mode"); value: "mini_mode" }
                     ListElement { text: qsTr("Floating widget"); value: "floating_widget" }
+                    ListElement { text: qsTr("Completely Hide"); value: "fully_hide" }
                 }
                 textRole: "text"
                 valueRole: "value"

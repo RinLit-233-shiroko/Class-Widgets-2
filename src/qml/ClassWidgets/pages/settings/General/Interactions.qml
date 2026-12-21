@@ -121,6 +121,109 @@ FluentPage {
                 Component.onCompleted: checked = Configs.data.interactions.hover_fade
             }
         }
+
+        SettingExpander {
+            Layout.fillWidth: true
+            icon.name: "ic_fluent_tap_single_20_regular"
+            title: qsTr("Wake widgets")
+            description: qsTr("Temporarily bring widgets to the front over a dimmed background when they are pinned to the bottom or completely hidden")
+            expanded: wakeEnabled.checked
+
+            action: RowLayout {
+                spacing: 12
+
+                ComboBox {
+                    id: wakeTrigger
+                    property bool initialized: false
+                    Layout.preferredWidth: 140
+                    model: ListModel {
+                        ListElement { text: qsTr("Click tray icon"); value: "tray_click" }
+                        ListElement { text: qsTr("Shortcut key"); value: "hotkey" }
+                        ListElement { text: qsTr("Both"); value: "both" }
+                    }
+                    textRole: "text"
+                    valueRole: "value"
+                    enabled: wakeEnabled.checked && !Configs.isKeyLocked("interactions.wake.trigger")
+                    onCurrentValueChanged: {
+                        if (initialized && currentValue !== undefined)
+                            Configs.set("interactions.wake.trigger", currentValue)
+                    }
+                    Component.onCompleted: {
+                        currentIndex = indexOfValue(Configs.data.interactions.wake.trigger)
+                        initialized = true
+                    }
+                }
+
+                Switch {
+                    id: wakeEnabled
+                    enabled: !Configs.isKeyLocked("interactions.wake.enabled")
+                    onCheckedChanged: Configs.set("interactions.wake.enabled", checked)
+                    Component.onCompleted: checked = Configs.data.interactions.wake.enabled
+                }
+            }
+
+            SettingItem {
+                enabled: wakeEnabled.checked
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("Shortcut key")
+                        opacity: wakeTrigger.currentValue === "tray_click" ? 0.5 : 1
+                    }
+
+                    ShortcutRecorder {
+                        Layout.preferredWidth: 220
+                        Layout.preferredHeight: 34
+                        value: Configs.data.interactions.wake.hotkey
+                        enabled: wakeTrigger.currentValue !== "tray_click"
+                            && !Configs.isKeyLocked("interactions.wake.hotkey")
+                        onRecordingChanged: AppCentral.wake.setRecording(recording)
+                        onShortcutRecorded: (shortcut) => Configs.set("interactions.wake.hotkey", shortcut)
+                        Component.onDestruction: AppCentral.wake.setRecording(false)
+                    }
+                }
+            }
+
+            SettingItem {
+                visible: wakeEnabled.checked
+                    && wakeTrigger.currentValue !== "tray_click"
+                    && (AppCentral.wake.hotkeyError.length > 0 || Qt.platform.os === "osx")
+
+                InfoBar {
+                    Layout.fillWidth: true
+                    closable: false
+                    severity: AppCentral.wake.hotkeyError.length > 0 ? Severity.Warning : Severity.Info
+                    title: AppCentral.wake.hotkeyError.length > 0
+                        ? qsTr("Global shortcut unavailable")
+                        : qsTr("Permission required on macOS")
+                    text: {
+                        switch (AppCentral.wake.hotkeyError) {
+                            case "wayland":
+                                return qsTr("Wayland does not support global hotkeys. Please use tray click or switch to an X11 session.")
+                            case "missing_dependency":
+                                return qsTr("The pynput dependency is missing or cannot be loaded in this environment.")
+                            case "invalid_hotkey":
+                                return qsTr("The current shortcut format is not supported.")
+                            case "listener_stopped":
+                                return qsTr("The global hotkey listener stopped unexpectedly. Check system permissions and try again.")
+                            case "register_failed":
+                                return qsTr("Failed to register the global shortcut.")
+                            default:
+                                return qsTr("Global shortcuts require Accessibility / Input Monitoring permission in System Settings.")
+                        }
+                    }
+
+                    Button {
+                        visible: AppCentral.wake.needsPermissionShortcut
+                        text: qsTr("Open System Settings")
+                        onClicked: AppCentral.wake.openPermissionSettings()
+                    }
+                }
+            }
+        }
     }
 
     ColumnLayout {
@@ -144,6 +247,7 @@ FluentPage {
                     ListElement { text: qsTr("Hide Widgets"); value: "hide" }
                     ListElement { text: qsTr("Switch to mini mode"); value: "mini_mode" }
                     ListElement { text: qsTr("Floating widget"); value: "floating_widget" }
+                    ListElement { text: qsTr("Completely Hide"); value: "fully_hide" }
                 }
                 textRole: "text"
                 valueRole: "value"
