@@ -6865,12 +6865,12 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
 <context>
     <name>dynamicNotification</name>
     <message>
-        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="245"/>
+        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="246"/>
         <source>No notification yet</source>
         <translation>இதுவரை எந்த அறிவிப்பும் இல்லை</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="270"/>
+        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="274"/>
         <source>Dynamic Notification</source>
         <translation>மாறும் அறிவிப்பு</translation>
     </message>
