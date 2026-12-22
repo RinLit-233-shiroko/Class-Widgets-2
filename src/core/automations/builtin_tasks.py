@@ -22,16 +22,29 @@ if IS_WINDOWS:
 
     SYSTEM_WINDOW_CLASSES = {
         "Progman",  # 桌面
-        "Shell_TrayWnd",  # 任务栏
+        "WorkerW",  # 桌面壁纸 / Explorer 工作窗口
+        "Shell_TrayWnd",  # 主任务栏
+        "Shell_SecondaryTrayWnd",  # 副屏任务栏
         "Windows.UI.Core.CoreWindow",  # 输入体验等
     }
 
-    def is_window_maximized(hwnd) -> bool:
+    def is_system_window(hwnd: int) -> bool:
+        if not hwnd or not win32gui.IsWindow(hwnd):
+            return True
+        user32 = ctypes.windll.user32
+        if hwnd in (user32.GetDesktopWindow(), user32.GetShellWindow()):
+            return True
+        class_name = win32gui.GetClassName(hwnd)
+        return class_name in SYSTEM_WINDOW_CLASSES
+
+    def is_window_maximized(hwnd: int) -> bool:
+        if is_system_window(hwnd):
+            return False
         placement = win32gui.GetWindowPlacement(hwnd)
         return placement[1] == win32con.SW_MAXIMIZE
 
-    def is_window_fullscreen(hwnd) -> bool:
-        if not win32gui.IsWindowVisible(hwnd):
+    def is_window_fullscreen(hwnd: int) -> bool:
+        if is_system_window(hwnd) or not win32gui.IsWindowVisible(hwnd):
             return False
         # A standard maximized window can have the same bounds as the monitor,
         # but borderless fullscreen applications may also report SW_MAXIMIZE.
@@ -162,16 +175,23 @@ class AutoHideTask(AutomationTask):
         if self.app_central.configs.interactions.hide.fullscreen:
             foreground_window = win32gui.GetForegroundWindow()
             try:
-                class_name = win32gui.GetClassName(foreground_window)
-                if class_name not in SYSTEM_WINDOW_CLASSES:
-                    if is_window_fullscreen(foreground_window):
-                        self._fullscreen_window = foreground_window
+                if not is_system_window(foreground_window) and is_window_fullscreen(foreground_window):
+                    if self._fullscreen_window != foreground_window:
+                        logger.debug(
+                            "Detected fullscreen window: hwnd={} class={!r} title={!r} rect={}",
+                            foreground_window,
+                            win32gui.GetClassName(foreground_window),
+                            win32gui.GetWindowText(foreground_window),
+                            win32gui.GetWindowRect(foreground_window),
+                        )
+                    self._fullscreen_window = foreground_window
 
                 # Moving focus to another window does not make the fullscreen
                 # window leave fullscreen. Clear the state only when the
-                # tracked window actually leaves fullscreen or disappears.
+                # tracked window actually leaves fullscreen, becomes a system
+                # window, or disappears.
                 if self._fullscreen_window is not None:
-                    if is_window_fullscreen(self._fullscreen_window):
+                    if not is_system_window(self._fullscreen_window) and is_window_fullscreen(self._fullscreen_window):
                         any_fullscreen = True
                     else:
                         self._fullscreen_window = None
@@ -190,16 +210,11 @@ class AutoHideTask(AutomationTask):
         self.previous_state = new_state
 
     def _enum_windows_callback(self, hwnd: int, _) -> bool:
-        if not win32gui.IsWindowVisible(hwnd):
-            return True
-
-        class_name = win32gui.GetClassName(hwnd)
-
-        # 排除系统窗口
-        if class_name in SYSTEM_WINDOW_CLASSES:
-            return True
-
         try:
+            if not win32gui.IsWindowVisible(hwnd) or is_system_window(hwnd):
+                return True
+
+            class_name = win32gui.GetClassName(hwnd)
             maximized = is_window_maximized(hwnd)
             fullscreen = is_window_fullscreen(hwnd)
 
