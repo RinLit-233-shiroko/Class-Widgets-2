@@ -226,6 +226,8 @@ class WidgetsWindow(ReleasableWindow, QObject):
             layer=layer,
             keyboard_interactivity=keyboard,
             screen_name=screen_name,
+            # Respect bars/panels' exclusive zones without reserving our own.
+            exclusive_zone=0,
             activate_on_show=False,
         )
         if not ok:

@@ -218,6 +218,7 @@ class WaylandLayerShell:
         keyboard_interactivity: int = KEYBOARD_ON_DEMAND,
         screen_name: str | None = None,
         scope: str = "class-widgets",
+        exclusive_zone: int = 0,
         activate_on_show: bool = False,
     ) -> bool:
         pointer = self._pointer()
@@ -230,7 +231,7 @@ class WaylandLayerShell:
                 scope.encode("utf-8"),
                 int(layer),
                 ANCHOR_ALL,
-                -1,
+                int(exclusive_zone),
                 int(keyboard_interactivity),
                 1 if activate_on_show else 0,
                 screen_bytes,
