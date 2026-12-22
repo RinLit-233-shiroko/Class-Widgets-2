@@ -356,6 +356,34 @@ class PluginManager(QObject):
     def pendingPluginOperations(self) -> list[dict]:
         return self._pending_operations()
 
+    @Slot(str, result=bool)
+    def clearPendingOperation(self, plugin_id: str) -> bool:
+        """Drop a pending (typically failed) deferred operation for one plugin."""
+        target_id = str(plugin_id or "").strip()
+        if not target_id:
+            return False
+        operations = self._pending_operations()
+        remaining = []
+        removed = False
+        for item in operations:
+            if self._operation_plugin_id(item) != target_id:
+                remaining.append(item)
+                continue
+            removed = True
+            archive = item.get("archive_path")
+            if archive and item.get("type") == "install":
+                try:
+                    Path(str(archive)).unlink(missing_ok=True)
+                except OSError:
+                    pass
+        if not removed:
+            return False
+        self._save_pending_operations(remaining)
+        if not remaining and self._install_status in {"Error", "PendingRestart"}:
+            self._install_error = ""
+            self._set_install_status("Idle")
+        return True
+
     def apply_pending_operations(self) -> None:
         """Apply deferred file changes before external plugins are scanned."""
         operations = self._pending_operations()
@@ -392,8 +420,11 @@ class PluginManager(QObject):
                 logger.info(f"Applied pending plugin {operation_type}: {plugin_id}")
             except Exception as error:
                 logger.exception(f"Failed to apply pending plugin operation for {plugin_id}: {error}")
-                remaining.append(operation)
-                self._install_error = plugin_install_error_message(str(error))
+                error_message = plugin_install_error_message(str(error))
+                failed_operation = dict(operation)
+                failed_operation["error"] = error_message
+                remaining.append(failed_operation)
+                self._install_error = error_message
         self.app_central.configs.plugins.enabled = list(self.enabled_plugins)
         self._save_pending_operations(remaining)
         if remaining:
