@@ -249,12 +249,12 @@ Your settings and schedule are kept.</source>
 <context>
     <name>AppCentral</name>
     <message>
-        <location filename="../../src/core/central.py" line="722"/>
+        <location filename="../../src/core/central.py" line="751"/>
         <source>Safe mode</source>
         <translation>安全模式</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="726"/>
+        <location filename="../../src/core/central.py" line="755"/>
         <source>Class Widgets started in safe mode. Third-party plugins and themes were skipped; your settings and schedule are used as usual.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -560,7 +560,7 @@ Do you want to continue using them, or discard and restore the original schedule
         <translation type="obsolete">預設</translation>
     </message>
     <message>
-        <location filename="../../src/core/config/model.py" line="231"/>
+        <location filename="../../src/core/config/model.py" line="261"/>
         <source>New Schedule 1</source>
         <translation>新課程表1</translation>
     </message>
@@ -1965,32 +1965,109 @@ Do you want to continue using them, or discard and restore the original schedule
         <translation type="unfinished">懸停淡出</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="136"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="128"/>
+        <source>Wake widgets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="129"/>
+        <source>Temporarily bring widgets to the front over a dimmed background when they are pinned to the bottom or completely hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="140"/>
+        <source>Click tray icon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="141"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="173"/>
+        <source>Shortcut key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="142"/>
+        <source>Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="200"/>
+        <source>Global shortcut unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="201"/>
+        <source>Permission required on macOS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="205"/>
+        <source>Wayland does not support global hotkeys. Please use tray click or switch to an X11 session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="207"/>
+        <source>The pynput dependency is missing or cannot be loaded in this environment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="209"/>
+        <source>The current shortcut format is not supported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="211"/>
+        <source>The global hotkey listener stopped unexpectedly. Check system permissions and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="213"/>
+        <source>Failed to register the global shortcut.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="215"/>
+        <source>Global shortcuts require Accessibility / Input Monitoring permission in System Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="221"/>
+        <source>Open System Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="239"/>
         <source>Automatic hide behavior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="138"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="241"/>
         <source>Choose what happens when an automatic hide rule is triggered</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="187"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="250"/>
+        <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="120"/>
+        <source>Completely Hide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="291"/>
         <source>Never Auto-Hide These Courses</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="188"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="292"/>
         <source>Pick courses from your schedules. They will never be auto-hidden, whether triggered by class time, maximized windows or fullscreen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="193"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="297"/>
         <source>Select Courses (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="194"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="298"/>
         <source>Select Courses</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2022,7 +2099,7 @@ Do you want to continue using them, or discard and restore the original schedule
         <translation type="vanished">點擊小組件以隱藏，再次點擊以恢復顯示</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="131"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="234"/>
         <source>Automations</source>
         <translation>自動化</translation>
     </message>
@@ -2036,38 +2113,38 @@ Do you want to continue using them, or discard and restore the original schedule
         <translation type="obsolete">選擇觸發時小工具是隱藏還是切換至迷你模式</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="144"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="247"/>
         <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="117"/>
         <source>Hide Widgets</source>
         <translation type="unfinished">隱藏小工具</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="145"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="248"/>
         <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="118"/>
         <source>Switch to mini mode</source>
         <translation type="unfinished">切換至迷你模式</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="146"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="249"/>
         <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="119"/>
         <source>Floating widget</source>
         <translation>浮窗</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="160"/>
-        <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="132"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="264"/>
+        <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="133"/>
         <source>Hide when in class</source>
         <translation type="unfinished">上課時隱藏</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="167"/>
-        <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="139"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="271"/>
+        <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="140"/>
         <source>Hide when a window is maximized</source>
         <translation type="unfinished">視窗最大化時隱藏</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="174"/>
-        <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="146"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="278"/>
+        <location filename="../../src/qml/ClassWidgets/pages/tutorial/Interactions.qml" line="147"/>
         <source>Hide when a window enters fullscreen</source>
         <translation type="unfinished">視窗進入全螢幕時隱藏</translation>
     </message>
@@ -4814,31 +4891,49 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
     </message>
 </context>
 <context>
+    <name>ShortcutRecorder</name>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/ShortcutRecorder.qml" line="36"/>
+        <source>Not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/Components/ShortcutRecorder.qml" line="50"/>
+        <source>Press shortcut… (Esc to cancel)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../../src/core/central.py" line="165"/>
+        <location filename="../../src/core/central.py" line="181"/>
         <source>Settings</source>
         <translation type="unfinished">設定</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="171"/>
+        <location filename="../../src/core/central.py" line="187"/>
         <source>Schedules</source>
         <translation type="unfinished">時程表</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="179"/>
+        <location filename="../../src/core/central.py" line="195"/>
         <source>Plugin Plaza</source>
         <translation type="unfinished">插件廣場</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="185"/>
+        <location filename="../../src/core/central.py" line="201"/>
         <source>Reschedule Day</source>
         <translation type="unfinished">調休</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="191"/>
+        <location filename="../../src/core/central.py" line="207"/>
         <source>Class Swap</source>
         <translation type="unfinished">換課</translation>
+    </message>
+    <message>
+        <location filename="../../src/core/central.py" line="213"/>
+        <source>Completely Hide</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6901,7 +6996,7 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation type="obsolete">編輯小工具畫面</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="246"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="288"/>
         <source>Add</source>
         <translation type="unfinished">添加</translation>
     </message>
@@ -6909,17 +7004,17 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
 <context>
     <name>WidgetsLayoutDelegate</name>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="393"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="406"/>
         <source>Edit </source>
         <translation type="unfinished">編輯 </translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="409"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="422"/>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="415"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="428"/>
         <source>Edit Widgets Screen</source>
         <translation type="unfinished">編輯小工具畫面</translation>
     </message>
