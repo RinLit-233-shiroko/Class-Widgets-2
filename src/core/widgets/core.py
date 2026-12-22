@@ -11,6 +11,36 @@ from src.core.themes.manager import DEFAULT_THEME_ID
 from src.core.windows.windows import ReleasableWindow
 
 
+# 动态注入的 QML：把主窗口挂成 layer-shell Top 层（Linux/Wayland 桌面小组件待遇）。
+# 模块缺失（未装 layer-shell-qt / 非 Linux）时组件创建失败，静默回退普通窗口。
+_LAYER_ATTACH_QML = """
+import QtQml
+import org.kde.layershell 1.0 as LayerShell
+
+QtObject {
+    property var target: null
+
+    function apply() {
+        if (!target)
+            return "no target"
+        try {
+            // Top 层：所有工作区可见、压在普通窗口上面、不可被 Super 拖动
+            target.LayerShell.Window.scope = "class-widgets"
+            target.LayerShell.Window.layer = LayerShell.Window.LayerTop
+            target.LayerShell.Window.exclusionZone = -1
+            target.LayerShell.Window.anchors = (LayerShell.Window.AnchorLeft
+                | LayerShell.Window.AnchorRight
+                | LayerShell.Window.AnchorTop
+                | LayerShell.Window.AnchorBottom)
+        } catch (e) {
+            return "js error: " + e
+        }
+        return "ok"
+    }
+}
+"""
+
+
 class WidgetsWindow(ReleasableWindow, QObject):
     themeReadyToReload = Signal()
     qmlReady = Signal()
@@ -23,6 +53,13 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self._theme_reloading = False
 
         self.engine.addImportPath(CW_PATH)
+        # 允许发现系统 QML 模块（org.kde.layershell 等），不存在则忽略
+        try:
+            from pathlib import Path as _P
+            if _P("/usr/lib/qt6/qml").is_dir():
+                self.engine.addImportPath("/usr/lib/qt6/qml")
+        except Exception:
+            pass
         self.qml_main_path = Path(QML_PATH / "MainInterface.qml")
         self.interactive_rect = QRegion()
         self._mask_update_pending = False
@@ -200,6 +237,7 @@ class WidgetsWindow(ReleasableWindow, QObject):
                 floating_container.geometryChanged.connect(self.schedule_mask_update)
                 logger.info("Floating widget container connected for mask updates")
 
+            self._try_attach_layer_shell()
             self.schedule_mask_update()
             self._qml_ready = True
             self.qmlReady.emit()
@@ -233,6 +271,50 @@ class WidgetsWindow(ReleasableWindow, QObject):
 
             description = warning.description()
             logger.warning("Theme QML warning at {}: {}", source_path, description)
+
+    def _try_attach_layer_shell(self):
+        """Linux/Wayland：把主窗口挂成 layer-shell Top 层。
+
+        依赖 layer-shell-qt 提供 org.kde.layershell QML 模块；不可用时静默
+        回退，窗口保持普通 xdg（浮动 + mask 穿透方案）。
+        """
+        import sys as _sys
+
+        if not _sys.platform.startswith("linux"):
+            return False
+        if not self.root_window:
+            return False
+
+        try:
+            from PySide6.QtCore import QUrl
+            from PySide6.QtQml import QQmlComponent
+        except ImportError:
+            return False
+
+        comp = QQmlComponent(self.engine)
+        comp.setData(_LAYER_ATTACH_QML.encode("utf-8"), QUrl("cw-layer-attach.qml"))
+        if comp.isError():
+            for err in comp.errors():
+                logger.info("layer-shell QML unavailable: {}", err.toString())
+            return False
+
+        obj = comp.create()
+        if obj is None:
+            logger.info("layer-shell attach object creation failed")
+            return False
+
+        # 保持引用，避免附件对象被回收
+        self._layer_attach = obj
+        obj.setProperty("target", self.root_window)
+        status = obj.apply()
+        logger.info("layer-shell attach status: {}", status)
+        # xdg -> layer-shell 需要真正销毁平台表面后重建，
+        # hide/show 只会 unmap，PlatformSurface 事件不触发，integration 不会换
+        self.root_window.destroy()
+        self.root_window.show()
+        self.schedule_mask_update()
+        logger.info("main window attached to layer-shell Top layer")
+        return True
 
     def _apply_empty_mask(self):
         """Keep a failed or incomplete QML load from exposing the full window."""
@@ -353,6 +435,19 @@ class WidgetsWindow(ReleasableWindow, QObject):
             return
 
         self.interactive_rect = mask
+
+        # Wayland 的 input region 一旦带负坐标，niri 会整块忽略（视为全屏可点）。
+        # 组件滑出窗口边缘（隐藏交互）时 mask 会越界，这里统一裁剪回窗口内。
+        if self.root_window:
+            bounds = QRect(
+                0, 0,
+                int(self.root_window.width()),
+                int(self.root_window.height()),
+            )
+            clipped = mask.intersected(QRegion(bounds))
+            if not clipped.isEmpty():
+                mask = clipped
+
         if mask.isEmpty():
             # setMask(QRegion()) clears the native mask, which makes the
             # full-screen transparent window cover the entire desktop. Keep a
