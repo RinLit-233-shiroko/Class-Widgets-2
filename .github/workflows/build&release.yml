@@ -191,6 +191,13 @@ jobs:
             echo "PySide6 directory not found at $TARGET, skipping cleanup"
           fi
 
+      - name: 🧾 Generate plugin runtime manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSET="dist/plugin-runtime-${RUNNER_OS}-${RUNNER_ARCH}.json"
+          uv run python .github/tools/generate_plugin_runtime_manifest.py --output "$ASSET"
+
       - name: 📦 Zip build (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -287,14 +294,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ClassWidgets-2-Windows
-          path: dist/ClassWidgets-2-Windows.zip
+          path: |
+            dist/ClassWidgets-2-Windows.zip
+            dist/plugin-runtime-Windows-${{ runner.arch }}.json
 
       - name: ☁️ Upload artifact (macOS)
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with:
           name: ClassWidgets-2-macOS-${{ runner.arch }}
-          path: ClassWidgets-2-macOS-${{ runner.arch }}.dmg
+          path: |
+            ClassWidgets-2-macOS-${{ runner.arch }}.dmg
+            dist/plugin-runtime-macOS-${{ runner.arch }}.json
 
   release:
     needs: [build]
@@ -374,6 +385,7 @@ jobs:
             dist/ClassWidgets-*-Win-Installer.exe
             dist/ClassWidgets-2-macOS-X64.dmg
             dist/ClassWidgets-2-macOS-ARM64.dmg
+            dist/plugin-runtime-*.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}     
 
