@@ -2,12 +2,19 @@
 
 from loguru import logger
 from PySide6.QtCore import QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QCursor, QRegion
+from PySide6.QtGui import QCursor, QGuiApplication, QRegion
 
 from src.core import QML_PATH
 from src.core.storage.directories import CW_PATH
 from src.core.themes.interceptor import ThemeUrlInterceptor
 from src.core.themes.manager import DEFAULT_THEME_ID
+from src.core.windows.wayland_layer_shell import (
+    KEYBOARD_EXCLUSIVE,
+    KEYBOARD_NONE,
+    LAYER_BOTTOM,
+    LAYER_TOP,
+    WaylandLayerShell,
+)
 from src.core.windows.windows import ReleasableWindow
 
 
@@ -28,6 +35,11 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self._mask_update_pending = False
         self._mask_fallback_retries = 0
         self._qml_ready = False
+        self._layer_shell: WaylandLayerShell | None = None
+        self._layer_shell_active = False
+        self._layer_shell_layer = LAYER_TOP
+        self._layer_shell_keyboard = KEYBOARD_NONE
+        self._layer_shell_screen_name: str | None = None
 
         # 初始化主题拦截器
         self.interceptor = ThemeUrlInterceptor(self)
@@ -38,6 +50,7 @@ class WidgetsWindow(ReleasableWindow, QObject):
 
         self.app_central.wake_controller.activeChanged.connect(self._on_wake_active_changed)
         self.app_central.wake_controller.fullyHideChanged.connect(self._on_fully_hide_changed)
+        self.app_central.configs.configChanged.connect(self._on_config_changed)
 
     def _start_listening(self):
         self.timer = QTimer(self)
@@ -71,6 +84,13 @@ class WidgetsWindow(ReleasableWindow, QObject):
             self.app_central.wake_controller.fullyHideChanged.disconnect(self._on_fully_hide_changed)
         except (RuntimeError, TypeError):
             logger.debug("Fully hide signal was not connected")
+        try:
+            self.app_central.configs.configChanged.disconnect(self._on_config_changed)
+        except (RuntimeError, TypeError):
+            logger.debug("Config changed signal was not connected")
+        if self._layer_shell is not None:
+            self._layer_shell.release()
+            self._layer_shell = None
         super().release()
 
     def _load_with_theme(self):
@@ -98,8 +118,160 @@ class WidgetsWindow(ReleasableWindow, QObject):
             logger.warning("No current theme ID set")
 
         self.load(self.qml_main_path)
+        self._setup_wayland_layer_shell()
 
         self._start_listening()
+
+    # ---------------- Wayland layer-shell integration ----------------
+
+    def _widgets_layer_mode(self) -> str:
+        layer = self.app_central.configs.preferences.widgets_layer
+        return str(getattr(layer, "value", layer) or "normal").lower()
+
+    def _resolve_layer_screen_name(self) -> str | None:
+        screens = QGuiApplication.screens()
+        if not screens:
+            return None
+        configured = self.app_central.configs.preferences.display
+        if configured:
+            for screen in screens:
+                if screen and screen.name() == configured:
+                    return configured
+        for screen in screens:
+            if screen and screen.name():
+                return screen.name()
+        return None
+
+    def _desired_layer_shell_state(self) -> tuple[bool, int, int]:
+        if bool(self.app_central.wake_controller.active):
+            return True, LAYER_TOP, KEYBOARD_EXCLUSIVE
+        mode = self._widgets_layer_mode()
+        if mode == "top":
+            return True, LAYER_TOP, KEYBOARD_NONE
+        if mode == "bottom":
+            return True, LAYER_BOTTOM, KEYBOARD_NONE
+        # "normal" has no wlr-layer-shell equivalent; use a regular xdg surface.
+        return False, LAYER_TOP, KEYBOARD_NONE
+
+    def _setup_wayland_layer_shell(self) -> None:
+        root = self.root_window
+        if root is None or QGuiApplication.platformName() != "wayland":
+            return
+
+        self._layer_shell = WaylandLayerShell.create_for_window(root)
+        if self._layer_shell is None:
+            root.show()
+            self.schedule_mask_update()
+            return
+
+        # Keep the initial transparent surface from grabbing input until masks settle.
+        self._apply_empty_mask()
+        self._apply_layer_shell_state()
+
+    def _apply_layer_shell_state(self) -> None:
+        if self._layer_shell is None or self.root_window is None:
+            return
+
+        root = self.root_window
+        desired_active, desired_layer, desired_keyboard = self._desired_layer_shell_state()
+        if not desired_active:
+            if self._layer_shell_active:
+                self._detach_layer_shell_window()
+            elif not root.isVisible():
+                root.show()
+                self.schedule_mask_update()
+            return
+
+        screen_name = self._resolve_layer_screen_name()
+        if not self._layer_shell_active or screen_name != self._layer_shell_screen_name:
+            self._attach_layer_shell_window(desired_layer, desired_keyboard, screen_name)
+            return
+
+        if desired_layer != self._layer_shell_layer:
+            if self._layer_shell.set_layer(desired_layer):
+                self._layer_shell_layer = desired_layer
+            else:
+                logger.warning(
+                    "Failed to switch Wayland layer-shell layer to {}; recreating surface",
+                    desired_layer,
+                )
+                self._attach_layer_shell_window(desired_layer, desired_keyboard, screen_name)
+                return
+
+        if desired_keyboard != self._layer_shell_keyboard:
+            if self._layer_shell.set_keyboard_interactivity(desired_keyboard):
+                self._layer_shell_keyboard = desired_keyboard
+            else:
+                logger.warning(
+                    "Failed to switch Wayland keyboard interactivity to {}; recreating surface",
+                    desired_keyboard,
+                )
+                self._attach_layer_shell_window(desired_layer, desired_keyboard, screen_name)
+                return
+
+        if desired_keyboard == KEYBOARD_EXCLUSIVE and root.isVisible():
+            root.raise_()
+            root.requestActivate()
+
+    def _attach_layer_shell_window(self, layer: int, keyboard: int, screen_name: str | None) -> None:
+        root = self.root_window
+        if root is None or self._layer_shell is None:
+            return
+
+        was_active = self._layer_shell_active
+        if root.isVisible():
+            root.destroy()
+
+        ok = self._layer_shell.attach(
+            layer=layer,
+            keyboard_interactivity=keyboard,
+            screen_name=screen_name,
+            activate_on_show=False,
+        )
+        if not ok:
+            logger.warning(
+                "Failed to attach Wayland layer-shell surface; falling back to standard window"
+            )
+            self._layer_shell.detach()
+            self._layer_shell_active = False
+            self._layer_shell_screen_name = None
+            root.setProperty("layerShellActive", False)
+            root.show()
+            self.schedule_mask_update()
+            return
+
+        self._layer_shell_active = True
+        self._layer_shell_layer = layer
+        self._layer_shell_keyboard = keyboard
+        self._layer_shell_screen_name = screen_name
+        root.setProperty("layerShellActive", True)
+        root.show()
+        self.schedule_mask_update()
+        if not was_active:
+            logger.info(
+                "Using Wayland layer-shell surface (layer={}, screen={})", layer, screen_name
+            )
+        else:
+            logger.info("Recreated Wayland layer-shell surface (screen={})", screen_name)
+
+    def _detach_layer_shell_window(self) -> None:
+        root = self.root_window
+        if root is None:
+            return
+
+        if root.isVisible():
+            root.destroy()
+        if self._layer_shell is not None:
+            self._layer_shell.detach()
+        self._layer_shell_active = False
+        self._layer_shell_screen_name = None
+        root.setProperty("layerShellActive", False)
+        root.show()
+        self.schedule_mask_update()
+        logger.info("Detached Wayland layer-shell surface; using standard window")
+
+    def _on_config_changed(self) -> None:
+        self._apply_layer_shell_state()
 
     @property
     def is_qml_ready(self) -> bool:
@@ -252,10 +424,24 @@ class WidgetsWindow(ReleasableWindow, QObject):
             # 唤醒时清除悬停穿透状态，保证灰背景与小部件都能接收输入。
             self.root_window.setProperty("mouseHovered", False)
             self.accepts_input = True
+        self._apply_layer_shell_state()
         self.schedule_mask_update()
 
     def _on_fully_hide_changed(self, _hidden: bool):
         self.schedule_mask_update()
+
+    def _clip_mask_to_window(self, mask: QRegion) -> QRegion:
+        """Keep the input region inside the surface bounds.
+
+        Some compositors (notably niri) ignore the whole input region when it
+        contains negative coordinates. Animations can momentarily place widget
+        rectangles outside the window, so clamp them before calling setMask().
+        """
+        if mask.isEmpty() or not self.root_window:
+            return mask
+        width = max(1, int(self.root_window.width()))
+        height = max(1, int(self.root_window.height()))
+        return mask.intersected(QRegion(QRect(0, 0, width, height)))
 
     # 裁剪窗口
     def update_mask(self):
@@ -345,6 +531,8 @@ class WidgetsWindow(ReleasableWindow, QObject):
             if fw_w > 0 and fw_h > 0:
                 rect = QRect(fw_x, fw_y, fw_w, fw_h)
                 mask = mask.united(QRegion(rect))
+
+        mask = self._clip_mask_to_window(mask)
 
         if wake_active:
             # 唤醒时窗口整体不裁剪，但记录小组件区域供 QML 判断点击是否落在组件上。

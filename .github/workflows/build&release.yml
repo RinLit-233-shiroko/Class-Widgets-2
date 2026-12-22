@@ -55,7 +55,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-15-intel, macos-latest]
+        os: [windows-latest, macos-15-intel, macos-latest, ubuntu-24.04]
 
     steps:
       - name: ⬇️ Checkout code
@@ -144,10 +144,26 @@ jobs:
           restore-keys: |
             uv-${{ runner.os }}-${{ github.workflow }}-
 
+      - name: 🛠️ Install Linux build dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            p7zip-full ninja-build cmake g++ pkg-config patchelf \
+            libwayland-dev libwayland-bin libwayland-cursor0 libxkbcommon-dev \
+            libgl1-mesa-dev libegl1-mesa-dev
+
       - name: 📦 Install dependencies
         run: |
           uv sync
           uv pip install pyinstaller
+
+      - name: 🔧 Build Wayland layer-shell helper (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          scripts/build_wayland_layer_shell.sh
 
       - name: 🔨 Build ClassWidgets-2
         shell: bash
@@ -296,6 +312,19 @@ jobs:
           name: ClassWidgets-2-macOS-${{ runner.arch }}
           path: ClassWidgets-2-macOS-${{ runner.arch }}.dmg
 
+      - name: 📦 Archive build (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          tar -C dist -czf "dist/ClassWidgets-2-Linux-${{ runner.arch }}.tar.gz" "Class Widgets 2"
+
+      - name: ☁️ Upload artifact (Linux)
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClassWidgets-2-Linux-${{ runner.arch }}
+          path: dist/ClassWidgets-2-Linux-${{ runner.arch }}.tar.gz
+
   release:
     needs: [build]
     runs-on: ubuntu-latest
@@ -374,6 +403,7 @@ jobs:
             dist/ClassWidgets-*-Win-Installer.exe
             dist/ClassWidgets-2-macOS-X64.dmg
             dist/ClassWidgets-2-macOS-ARM64.dmg
+            dist/ClassWidgets-2-Linux-X64.tar.gz
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}     
 

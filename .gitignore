@@ -202,4 +202,5 @@ logs/
 wer-kernel-*/
 .cwplugin_backups/
 tests
-scripts
+scripts/*
+!scripts/build_wayland_layer_shell.sh
