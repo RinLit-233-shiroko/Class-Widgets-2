@@ -927,95 +927,100 @@ Do you want to continue using them, or discard and restore the original schedule
         <translation>%1/秒</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="108"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="117"/>
         <source>Paused</source>
         <translation>已暫停</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="110"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="119"/>
         <source>Installing</source>
         <translation>安裝中</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="112"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="121"/>
         <source>Downloaded. Restart to apply</source>
         <translation>下載已完成，重新啓動以應用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="115"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="124"/>
         <source>Downloaded: %1 / %2</source>
         <translation>已下載 % 1，共 % 2</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="122"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="131"/>
         <source>Downloading</source>
         <translation>正在下載中</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="142"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="151"/>
         <source>Updates and downloads</source>
         <translation>更新和下載</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="152"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="161"/>
         <source>Check for updates</source>
         <translation>檢查更新</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="192"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="201"/>
         <source>Resume</source>
         <translation>恢復</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="192"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="201"/>
         <source>Pause</source>
         <translation>暫停</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="222"/>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="271"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="231"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="284"/>
         <source>Unknown author</source>
         <translation>未知作者</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="224"/>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="278"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="233"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="293"/>
         <source>v%1 -&gt; v%2</source>
         <translation>v%1 -&gt; v%2</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="228"/>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="289"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="237"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="303"/>
         <source>Update</source>
         <translation>更新</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="256"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="265"/>
         <source>Installed Plugin Plaza plugins</source>
         <translation>已經喺插件廣場安裝嘅插件</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="274"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="289"/>
         <source>Update downloaded. Restart to apply</source>
         <translation>更新已完成，重新啓動以應用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="276"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="291"/>
         <source>Update check unavailable</source>
         <translation>檢查更新唔可用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="279"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="294"/>
         <source>Updated at %1</source>
         <translation>已經喺 % 1更新</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="279"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="294"/>
         <source>Unknown</source>
         <translation type="unfinished">未知</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="307"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="302"/>
+        <source>Dismiss</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Downloads.qml" line="331"/>
         <source>No installed Plugin Plaza plugins</source>
         <translation>冇喺插件市場安裝嘅插件</translation>
     </message>
@@ -2620,214 +2625,214 @@ Applying an incompatible theme may cause serious errors, crashes, or unexpected 
 <context>
     <name>Plugin</name>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="144"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="153"/>
         <source>%1 B</source>
         <translation type="unfinished">%1 B</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="146"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="155"/>
         <source>%1 KB</source>
         <translation type="unfinished">%1 KB</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="147"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="156"/>
         <source>%1 MB</source>
         <translation type="unfinished">%1 MB</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="202"/>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="794"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="211"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="803"/>
         <source>No data</source>
         <translation>無數據</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="250"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="259"/>
         <source>Failed to parse plugin information.</source>
         <translation>無法解析插件信息。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="256"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="265"/>
         <source>Failed to load plugin information: </source>
         <translation>無法載入插件資訊: </translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="272"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="281"/>
         <source>No description</source>
         <translation>無簡訊</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="272"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="281"/>
         <source>This plugin does not provide README content.</source>
         <translation>插件未提供内容簡訊。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="429"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="438"/>
         <source>Load failed</source>
         <translation>載入失敗</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="495"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="504"/>
         <source>Loading plugin...</source>
         <translation>載入插件中...</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="502"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="511"/>
         <source>Unknown author</source>
         <translation type="unfinished">未知作者</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="535"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="544"/>
         <source>%1 Ratings</source>
         <translation>%1 個評級</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="591"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="600"/>
         <source>Pause</source>
         <translation type="unfinished">暫停</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="593"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="602"/>
         <source>Resume</source>
         <translation type="unfinished">恢復</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="595"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="604"/>
         <source>Installing</source>
         <translation type="unfinished">安裝中</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="597"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="606"/>
         <source>Restart to apply</source>
         <translation>重新啓動以應用更改</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="599"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="608"/>
         <source>Installed</source>
         <translation>已安裝</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="600"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="609"/>
         <source>Get</source>
         <translation>獲取</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="630"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="639"/>
         <source>Paused</source>
         <translation type="unfinished">已暫停</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="632"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="641"/>
         <source>Downloaded: %1 / %2</source>
         <translation type="unfinished">已下載 % 1，共 % 2</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="635"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="644"/>
         <source>Downloading</source>
         <translation type="unfinished">正在下載中</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="646"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="655"/>
         <source>Enable</source>
         <translation>啓用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="646"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="655"/>
         <source>Disable</source>
         <translation>停用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="681"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="690"/>
         <source>Open in Web</source>
         <translation>在網頁中開啟</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="687"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="696"/>
         <source>Copy link</source>
         <translation>複製鏈接</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="693"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="702"/>
         <source>Link copied</source>
         <translation type="unfinished">連結已經複製</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="704"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="713"/>
         <source>Cancel download</source>
         <translation>取消下載</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="725"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="734"/>
         <source>More options</source>
         <translation>更多選項</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="742"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="751"/>
         <source>Description</source>
         <translation>簡訊</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="775"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="784"/>
         <source>Other information</source>
         <translation>其他資訊</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="789"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="798"/>
         <source>Plugin ID</source>
         <translation>插件 ID</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="790"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="799"/>
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="790"/>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="791"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="799"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="800"/>
         <source>Unknown</source>
         <translation type="unfinished">未知</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="791"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="800"/>
         <source>API version</source>
         <translation>支援的 API 版本</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="792"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="801"/>
         <source>Branch</source>
         <translation>分支</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="793"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="802"/>
         <source>Last updated</source>
         <translation>上次更新日期</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="794"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="803"/>
         <source>Repository</source>
         <translation>存儲庫</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="818"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="827"/>
         <source>Ratings and reviews</source>
         <translation>評分與評價</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="834"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="843"/>
         <source>See all (%1)</source>
         <translation>查看全部 (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="842"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="851"/>
         <source>Write a review</source>
         <translation>評論</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="866"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="875"/>
         <source>Discover more</source>
         <translation>發現更多</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="907"/>
+        <location filename="../../src/qml/ClassWidgets/pages/plaza/Plugin.qml" line="916"/>
         <source>No recommendations</source>
         <translation>暫無更多推薦</translation>
     </message>
