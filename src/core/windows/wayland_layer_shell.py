@@ -34,7 +34,7 @@ KEYBOARD_NONE = 0
 KEYBOARD_EXCLUSIVE = 1
 KEYBOARD_ON_DEMAND = 2
 
-EXPECTED_ABI_VERSION = 1
+EXPECTED_ABI_VERSION = 2
 _LIBRARY_NAME = "libcw2layershell.so"
 _library: ctypes.CDLL | None = None
 _library_load_attempted = False
@@ -84,10 +84,28 @@ def _configure_signatures(lib: ctypes.CDLL) -> None:
         ctypes.c_int,
         ctypes.c_int,
         ctypes.c_char_p,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
     ]
     lib.cw2_layer_shell_attach.restype = ctypes.c_int
     lib.cw2_layer_shell_detach.argtypes = [pointer]
     lib.cw2_layer_shell_detach.restype = ctypes.c_int
+    lib.cw2_layer_shell_set_geometry.argtypes = [
+        pointer,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+    ]
+    lib.cw2_layer_shell_set_geometry.restype = ctypes.c_int
     lib.cw2_layer_shell_set_layer.argtypes = [pointer, ctypes.c_int]
     lib.cw2_layer_shell_set_layer.restype = ctypes.c_int
     lib.cw2_layer_shell_set_keyboard_interactivity.argtypes = [pointer, ctypes.c_int]
@@ -218,27 +236,68 @@ class WaylandLayerShell:
         keyboard_interactivity: int = KEYBOARD_ON_DEMAND,
         screen_name: str | None = None,
         scope: str = "class-widgets",
+        anchors: int = ANCHOR_ALL,
         exclusive_zone: int = 0,
         activate_on_show: bool = False,
+        margins: tuple[int, int, int, int] = (0, 0, 0, 0),
+        size: tuple[int, int] | None = None,
+        close_on_dismissed: bool = False,
     ) -> bool:
         pointer = self._pointer()
         if pointer is None:
             return False
+        margin_top, margin_right, margin_bottom, margin_left = margins
+        width, height = size if size is not None else (0, 0)
         try:
             screen_bytes = screen_name.encode("utf-8") if screen_name else None
             ok = self._lib.cw2_layer_shell_attach(
                 pointer,
                 scope.encode("utf-8"),
                 int(layer),
-                ANCHOR_ALL,
+                int(anchors),
                 int(exclusive_zone),
                 int(keyboard_interactivity),
                 1 if activate_on_show else 0,
                 screen_bytes,
+                int(margin_top),
+                int(margin_right),
+                int(margin_bottom),
+                int(margin_left),
+                int(width),
+                int(height),
+                1 if close_on_dismissed else 0,
             )
             return bool(ok)
         except Exception:
             logger.exception("Failed to attach Wayland layer-shell surface")
+            return False
+
+    def set_geometry(
+        self,
+        *,
+        anchors: int,
+        margins: tuple[int, int, int, int] = (0, 0, 0, 0),
+        size: tuple[int, int] | None = None,
+    ) -> bool:
+        pointer = self._pointer()
+        if pointer is None:
+            return False
+        margin_top, margin_right, margin_bottom, margin_left = margins
+        width, height = size if size is not None else (0, 0)
+        try:
+            ok = self._lib.cw2_layer_shell_set_geometry(
+                pointer,
+                int(anchors),
+                int(margin_top),
+                int(margin_right),
+                int(margin_bottom),
+                int(margin_left),
+                int(width),
+                int(height),
+            )
+            return bool(ok)
+        except Exception:
+            logger.exception("Failed to update Wayland layer-shell geometry")
             return False
 
     def detach(self) -> bool:

@@ -87,7 +87,7 @@ extern "C" {
 
 int cw2_layer_shell_abi_version()
 {
-    return 1;
+    return 2;
 }
 
 int cw2_layer_shell_version(uintptr_t qwindowPtr)
@@ -115,7 +115,14 @@ int cw2_layer_shell_attach(uintptr_t qwindowPtr,
                            int exclusion_zone,
                            int keyboard_interactivity,
                            int activate_on_show,
-                           const char *screen_name)
+                           const char *screen_name,
+                           int margin_top,
+                           int margin_right,
+                           int margin_bottom,
+                           int margin_left,
+                           int width,
+                           int height,
+                           int close_on_dismissed)
 {
     auto *window = reinterpret_cast<QWindow *>(qwindowPtr);
     if (!waylandDisplay(window) || layerShellVersion(window) == 0)
@@ -131,11 +138,13 @@ int cw2_layer_shell_attach(uintptr_t qwindowPtr,
     interface->setLayer(static_cast<LayerShellQt::Window::Layer>(layer));
     interface->setAnchors(static_cast<LayerShellQt::Window::Anchors>(anchors));
     interface->setExclusiveZone(exclusion_zone);
-    interface->setMargins(QMargins(0, 0, 0, 0));
+    interface->setMargins(QMargins(margin_left, margin_top, margin_right, margin_bottom));
+    if (width > 0 && height > 0)
+        interface->setDesiredSize(QSize(width, height));
     interface->setKeyboardInteractivity(static_cast<LayerShellQt::Window::KeyboardInteractivity>(
         clampKeyboardInteractivity(window, keyboard_interactivity)));
     interface->setActivateOnShow(activate_on_show != 0);
-    interface->setCloseOnDismissed(false);
+    interface->setCloseOnDismissed(close_on_dismissed != 0);
     interface->setWantsToBeOnActiveScreen(false);
     if (QScreen *screen = findScreen(screen_name)) {
         interface->setScreen(screen);
@@ -160,6 +169,27 @@ int cw2_layer_shell_detach(uintptr_t qwindowPtr)
     if (!interface)
         return 0;
     delete interface;
+    return 1;
+}
+
+int cw2_layer_shell_set_geometry(uintptr_t qwindowPtr,
+                                 int anchors,
+                                 int margin_top,
+                                 int margin_right,
+                                 int margin_bottom,
+                                 int margin_left,
+                                 int width,
+                                 int height)
+{
+    auto *window = reinterpret_cast<QWindow *>(qwindowPtr);
+    auto *interface = findInterface(window);
+    if (!interface)
+        return 0;
+    interface->setAnchors(static_cast<LayerShellQt::Window::Anchors>(anchors));
+    interface->setMargins(QMargins(margin_left, margin_top, margin_right, margin_bottom));
+    if (width > 0 && height > 0)
+        interface->setDesiredSize(QSize(width, height));
+    commitWindow(window);
     return 1;
 }
 

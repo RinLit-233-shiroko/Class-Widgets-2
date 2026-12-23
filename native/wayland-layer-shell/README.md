@@ -1,8 +1,11 @@
 # Wayland layer-shell helper
 
-`libcw2layershell.so` exposes a tiny C ABI that lets the Qt Quick widgets
-window use the `zwlr_layer_shell_v1` protocol on Wayland compositors that
-support it. It is loaded through `ctypes` from
+`libcw2layershell.so` exposes a tiny C ABI (ABI version 2) that lets the Qt
+Quick widgets window and other layer-shell surfaces use the
+`zwlr_layer_shell_v1` protocol on Wayland compositors that support it. Beyond
+the initial layer/screen/keyboard configuration, ABI 2 supports custom anchors,
+margins, desired size, `close_on_dismissed`, and runtime geometry updates
+through `cw2_layer_shell_set_geometry`. It is loaded through `ctypes` from
 `src/core/windows/wayland_layer_shell.py`; when the helper or protocol is
 unavailable the application keeps using a regular xdg_toplevel window.
 
