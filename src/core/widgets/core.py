@@ -1,7 +1,7 @@
 ﻿from pathlib import Path
 
 from loguru import logger
-from PySide6.QtCore import QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QCursor, QGuiApplication, QRegion
 
 from src.core import QML_PATH
@@ -40,6 +40,9 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self._layer_shell_layer = LAYER_TOP
         self._layer_shell_keyboard = KEYBOARD_NONE
         self._layer_shell_screen_name: str | None = None
+        self._wayland = QGuiApplication.platformName() == "wayland"
+        self._wayland_hover_active = False
+        self._filtered_root = None
 
         # 初始化主题拦截器
         self.interceptor = ThemeUrlInterceptor(self)
@@ -88,6 +91,13 @@ class WidgetsWindow(ReleasableWindow, QObject):
             self.app_central.configs.configChanged.disconnect(self._on_config_changed)
         except (RuntimeError, TypeError):
             logger.debug("Config changed signal was not connected")
+        if self._filtered_root is not None:
+            try:
+                self._filtered_root.removeEventFilter(self)
+            except RuntimeError:
+                pass
+            self._filtered_root = None
+        self._wayland_hover_active = False
         if self._layer_shell is not None:
             self._layer_shell.release()
             self._layer_shell = None
@@ -158,6 +168,13 @@ class WidgetsWindow(ReleasableWindow, QObject):
         if root is None or QGuiApplication.platformName() != "wayland":
             return
 
+        # On Wayland QCursor.pos() is not reliable for tracking the pointer,
+        # so hover-fade pass-through is driven by the window's own enter/move
+        # events instead of the polling timer used on other platforms.
+        if root is not self._filtered_root:
+            root.installEventFilter(self)
+            self._filtered_root = root
+
         self._layer_shell = WaylandLayerShell.create_for_window(root)
         if self._layer_shell is None:
             root.show()
@@ -219,6 +236,9 @@ class WidgetsWindow(ReleasableWindow, QObject):
             return
 
         was_active = self._layer_shell_active
+        if self._wayland_hover_active:
+            self._wayland_hover_active = False
+            root.setProperty("mouseHovered", False)
         if root.isVisible():
             root.destroy()
 
@@ -261,6 +281,9 @@ class WidgetsWindow(ReleasableWindow, QObject):
         if root is None:
             return
 
+        if self._wayland_hover_active:
+            self._wayland_hover_active = False
+            root.setProperty("mouseHovered", False)
         if root.isVisible():
             root.destroy()
         if self._layer_shell is not None:
@@ -274,6 +297,9 @@ class WidgetsWindow(ReleasableWindow, QObject):
 
     def _on_config_changed(self) -> None:
         self._apply_layer_shell_state()
+        if self._wayland and self._wayland_hover_active:
+            if not bool(self.app_central.configs.interactions.hover_fade):
+                self._stop_wayland_hover_fade()
 
     @property
     def is_qml_ready(self) -> bool:
@@ -408,11 +434,49 @@ class WidgetsWindow(ReleasableWindow, QObject):
             description = warning.description()
             logger.warning("Theme QML warning at {}: {}", source_path, description)
 
+    def _set_window_mask(self, region: QRegion) -> None:
+        root = self.root_window
+        if root is None:
+            return
+        root.setMask(region)
+        if self._wayland:
+            # Layer-shell / Wayland input regions only reach the compositor on
+            # the next surface commit, so make sure a frame is scheduled even
+            # when only the mask changed (e.g. hover-fade pass-through).
+            try:
+                root.requestUpdate()
+            except Exception:
+                logger.exception("Failed to schedule Wayland input-region update")
+            try:
+                root.update()
+            except Exception:
+                pass
+
+    def _apply_input_mask(self) -> None:
+        """Apply the current interactive region (or its hover-fade complement)."""
+        root = self.root_window
+        if root is None:
+            return
+
+        base = self._clip_mask_to_window(self.interactive_rect)
+        if self._wayland and self._wayland_hover_active and not base.isEmpty():
+            width = max(1, int(root.width()))
+            height = max(1, int(root.height()))
+            effective = QRegion(QRect(0, 0, width, height)).subtracted(base)
+            if effective.isEmpty():
+                effective = QRegion(QRect(0, 0, 1, 1))
+        else:
+            effective = base
+            if effective.isEmpty():
+                effective = QRegion(QRect(0, 0, 1, 1))
+        self._set_window_mask(effective)
+
     def _apply_empty_mask(self):
         """Keep a failed or incomplete QML load from exposing the full window."""
+        self._wayland_hover_active = False
         self.interactive_rect = QRegion()
         if self.root_window:
-            self.root_window.setMask(QRegion(QRect(0, 0, 1, 1)))
+            self._set_window_mask(QRegion(QRect(0, 0, 1, 1)))
 
     def schedule_mask_update(self):
         if self._mask_update_pending:
@@ -422,8 +486,15 @@ class WidgetsWindow(ReleasableWindow, QObject):
         QTimer.singleShot(0, self.update_mask)
 
     def _on_wake_active_changed(self):
-        if self.root_window and self.app_central.wake_controller.active:
-            # 唤醒时清除悬停穿透状态，保证灰背景与小部件都能接收输入。
+        if self._wayland:
+            self._wayland_hover_active = False
+            if self.root_window:
+                # 唤醒时清除悬停穿透状态，保证灰背景与小部件都能接收输入。
+                self.root_window.setProperty("mouseHovered", False)
+                if self.app_central.wake_controller.active:
+                    self.accepts_input = True
+        elif self.root_window and self.app_central.wake_controller.active:
+            # Keep the existing non-Wayland behavior.
             self.root_window.setProperty("mouseHovered", False)
             self.accepts_input = True
         self._apply_layer_shell_state()
@@ -464,8 +535,11 @@ class WidgetsWindow(ReleasableWindow, QObject):
         wake_active = bool(self.app_central.wake_controller.active)
         if menu_show or edit_mode:
             if not wake_active:
+                self._wayland_hover_active = False
+                if self._wayland:
+                    self.root_window.setProperty("mouseHovered", False)
                 self.interactive_rect = QRegion()
-            self.root_window.setMask(QRegion())
+            self._set_window_mask(QRegion())
             return
 
         # 全部隐藏且未唤醒：直接收成最小区域，避免空跑 QML 树遍历与兜底重试。
@@ -538,17 +612,21 @@ class WidgetsWindow(ReleasableWindow, QObject):
 
         if wake_active:
             # 唤醒时窗口整体不裁剪，但记录小组件区域供 QML 判断点击是否落在组件上。
+            self._wayland_hover_active = False
+            if self._wayland:
+                self.root_window.setProperty("mouseHovered", False)
             self.interactive_rect = mask
-            self.root_window.setMask(QRegion())
+            self._set_window_mask(QRegion())
             return
 
         self.interactive_rect = mask
-        if mask.isEmpty():
-            # setMask(QRegion()) clears the native mask, which makes the
-            # full-screen transparent window cover the entire desktop. Keep a
-            # minimal non-empty mask until a widget has a valid geometry.
-            mask = QRegion(QRect(0, 0, 1, 1))
-        self.root_window.setMask(mask)
+        if self._wayland_hover_active and mask.isEmpty():
+            self._wayland_hover_active = False
+            self.root_window.setProperty("mouseHovered", False)
+        # setMask(QRegion()) clears the native mask, which makes the
+        # full-screen transparent window cover the entire desktop. Keep a
+        # minimal non-empty mask until a widget has a valid geometry.
+        self._apply_input_mask()
 
     def is_point_over_widget(self, x: int, y: int) -> bool:
         """判断窗口坐标是否落在小组件（或浮窗）的实际可见区域内。"""
@@ -557,7 +635,57 @@ class WidgetsWindow(ReleasableWindow, QObject):
         # update_mask 在唤醒时已按 loader 实际几何计算 interactive_rect
         return self.interactive_rect.contains(QPoint(int(x), int(y)))
 
+    def _wayland_hover_enabled(self) -> bool:
+        return (
+            self._wayland
+            and bool(self.interactive_rect)
+            and bool(self.app_central.configs.interactions.hover_fade)
+            and not self.app_central.wake_controller.active
+        )
+
+    def _start_wayland_hover_fade(self) -> None:
+        if self._wayland_hover_active or not self._wayland_hover_enabled():
+            return
+        self._wayland_hover_active = True
+        self.accepts_input = True
+        if self.root_window:
+            self.root_window.setProperty("mouseHovered", True)
+        self._apply_input_mask()
+
+    def _stop_wayland_hover_fade(self) -> None:
+        if not self._wayland_hover_active:
+            return
+        self._wayland_hover_active = False
+        self.accepts_input = False
+        if self.root_window:
+            self.root_window.setProperty("mouseHovered", False)
+        self._apply_input_mask()
+
+    def eventFilter(self, watched, event):
+        if watched is self.root_window and self._wayland:
+            event_type = event.type()
+            if event_type in (
+                QEvent.Type.Enter,
+                QEvent.Type.MouseMove,
+                QEvent.Type.HoverMove,
+            ):
+                if self._wayland_hover_enabled() or self._wayland_hover_active:
+                    try:
+                        position = event.position()
+                        point = QPoint(int(position.x()), int(position.y()))
+                    except Exception:
+                        point = None
+                    if point is not None:
+                        inside = self.interactive_rect.contains(point)
+                        if inside:
+                            self._start_wayland_hover_fade()
+                        elif self._wayland_hover_active:
+                            self._stop_wayland_hover_fade()
+        return super().eventFilter(watched, event)
+
     def update_mouse_state(self):
+        if self._wayland:
+            return
         if self.app_central.wake_controller.active:
             return
         if not self.interactive_rect:
