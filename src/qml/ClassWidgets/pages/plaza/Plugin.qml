@@ -46,6 +46,15 @@ FluentPage {
         }
         return false
     }
+    readonly property string pluginPendingError: {
+        var operations = PluginManager.pendingPluginOperations || []
+        for (var i = 0; i < operations.length; ++i) {
+            if (operations[i].plugin_id === pluginId)
+                return String(operations[i].error || "")
+        }
+        return ""
+    }
+    readonly property bool pluginPendingWaitingRestart: pluginPending && !pluginPendingError
     readonly property bool pluginPendingInstall: {
         var operations = PluginManager.pendingPluginOperations || []
         for (var i = 0; i < operations.length; ++i) {
@@ -593,7 +602,7 @@ FluentPage {
                                       ? qsTr("Resume")
                                     : transferStatus === "Installing"
                                       ? qsTr("Installing")
-                                      : transferStatus === "PendingRestart" || root.pluginPending
+                                      : transferStatus === "PendingRestart" || root.pluginPendingWaitingRestart
                                         ? qsTr("Restart to apply")
                                       : root.pluginInstalled
                                         ? qsTr("Installed")
@@ -602,7 +611,7 @@ FluentPage {
                                      && (transferStatus === "Downloading"
                                          || transferStatus === "Paused"
                                          || (!root.pluginInstalled
-                                             && !root.pluginPending
+                                             && !root.pluginPendingWaitingRestart
                                              && !PluginManager.plazaInstallActive))
                             onClicked: {
                                 if (transferStatus === "Downloading")
