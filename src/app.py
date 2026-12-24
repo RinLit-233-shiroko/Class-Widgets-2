@@ -8,6 +8,7 @@ sys.path.insert(0, project_root)
 
 from src.bootstrap import (
     apply_dev_launch_options,
+    apply_x11_compat_bootstrap,
     handle_version_request,
     parse_dev_launch_args,
     wait_for_process_exit,
@@ -20,6 +21,7 @@ if __name__ == "__main__":
     launch_options = parse_dev_launch_args()
     handle_version_request(launch_options)
     apply_dev_launch_options(launch_options)
+    apply_x11_compat_bootstrap()
 
     from PySide6.QtWidgets import QApplication
 

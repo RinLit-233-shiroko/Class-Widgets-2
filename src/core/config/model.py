@@ -186,6 +186,8 @@ class PreferencesConfig(ConfigBaseModel):
     widgets_offset_x: int = 0  # 水平偏移
     widgets_offset_y: int = 24  # 垂直偏移
     widgets_layer: ZOrder = ZOrder.TOP  # 小组件置顶/置底
+    x11_compat_mode: bool | None = None  # None = default off, auto-enabled on GNOME Wayland
+    x11_compat_notice_pending: bool = False  # One-time notice after GNOME auto-enable
 
     display: str | None = None  # 指定显示器
     mini_mode: bool = False  # 迷你
