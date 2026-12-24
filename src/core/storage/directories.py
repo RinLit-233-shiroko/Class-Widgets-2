@@ -5,6 +5,7 @@ from pathlib import Path
 from platformdirs import user_data_path
 from PySide6.QtCore import QObject, Slot
 from src import __version__
+from src.bootstrap.work_path import LEGACY_WORK_LAYOUT_VERSION, resolve_work_path
 
 # Resource paths remain inside the application, even when it is installed read-only.
 RESOURCE_PATH = Path(getattr(sys, "_MEIPASS", Path(__file__).parents[3])).resolve()
@@ -36,14 +37,14 @@ INSTALL_PATH = _installation_path()
 PORTABLE_PATH = INSTALL_PATH / "PORTABLE"
 USER_WORK_PATH = Path(user_data_path("Class_Widgets_2", appauthor=False, roaming=False))
 PORTABLE_WORK_PATH = INSTALL_PATH / "data"
-USE_LEGACY_WORK_LAYOUT = __version__ == "2.0.0.dev31546377"
-_WORK_PATH_OVERRIDE = os.environ.get("CW_WORK_PATH", "").strip()
-WORK_PATH_OVERRIDDEN = bool(_WORK_PATH_OVERRIDE)
-WORK_PATH = (
-    Path(_WORK_PATH_OVERRIDE).expanduser().absolute() if WORK_PATH_OVERRIDDEN
-    else INSTALL_PATH if USE_LEGACY_WORK_LAYOUT
-    else PORTABLE_WORK_PATH if PORTABLE_PATH.is_file() else USER_WORK_PATH
+USE_LEGACY_WORK_LAYOUT = __version__ == LEGACY_WORK_LAYOUT_VERSION
+WORK_PATH = resolve_work_path(
+    resource_path=RESOURCE_PATH,
+    install_path=INSTALL_PATH,
+    user_work_path=USER_WORK_PATH,
+    version=__version__,
 )
+WORK_PATH_OVERRIDDEN = bool(os.environ.get("CW_WORK_PATH", "").strip())
 
 CONFIGS_PATH = WORK_PATH / "configs"
 SCHEDULES_PATH = CONFIGS_PATH / "schedules"
