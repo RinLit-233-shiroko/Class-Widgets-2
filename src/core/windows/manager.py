@@ -22,6 +22,7 @@ class AppWindowManager(QObject):
             "whatsnew": self._create_whatsnew,
             "class_swap": self._create_class_swap,
             "class_swap_restore": self._create_class_swap_restore,
+            "x11_compat_notice": self._create_x11_compat_notice,
             "single_instance": self._create_single_instance,
             "theme_load_error": self._create_theme_load_error,
             "problem_report": self._create_problem_report,
@@ -35,6 +36,7 @@ class AppWindowManager(QObject):
             "whatsnew": "WhatsNew window not initialized correctly.",
             "class_swap": "ClassSwap window not initialized correctly.",
             "class_swap_restore": "ClassSwap restore dialog window not initialized correctly.",
+            "x11_compat_notice": "X Compatible Mode notice dialog not initialized correctly.",
             "single_instance": "Single Instance Dialog not initialized correctly.",
             "theme_load_error": "Theme load error dialog window not initialized correctly.",
             "problem_report": "Problem report window not initialized correctly.",
@@ -89,6 +91,14 @@ class AppWindowManager(QObject):
     @Slot()
     def openClassSwapRestoreDialog(self) -> None:
         self.open_class_swap_restore()
+
+    @Slot()
+    def openX11CompatNotice(self) -> None:
+        self.open_x11_compat_notice()
+
+    @Slot()
+    def closeX11CompatNotice(self) -> None:
+        self.close_x11_compat_notice()
 
     @Slot()
     def closeDebugger(self) -> None:
@@ -155,6 +165,13 @@ class AppWindowManager(QObject):
 
     def close_class_swap_restore(self) -> None:
         self.release("class_swap_restore")
+
+    def open_x11_compat_notice(self) -> None:
+        self.open("x11_compat_notice")
+
+    def close_x11_compat_notice(self) -> None:
+        self.central.dismiss_x11_compat_notice()
+        self.release("x11_compat_notice")
 
     def open_single_instance_dialog(self) -> None:
         self.open("single_instance")
@@ -323,6 +340,11 @@ class AppWindowManager(QObject):
         from src.core.windows.windows import ClassSwapRestoreDialog
 
         return ClassSwapRestoreDialog(self.central)
+
+    def _create_x11_compat_notice(self):
+        from src.core.windows.windows import X11CompatNoticeDialog
+
+        return X11CompatNoticeDialog(self.central)
 
     def _create_single_instance(self):
         from src.core.windows.windows import CheckSingleInstanceDialog

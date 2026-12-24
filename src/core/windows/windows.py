@@ -209,6 +209,19 @@ class ClassSwapRestoreDialog(ReleasableWindow):
         )
 
 
+class X11CompatNoticeDialog(ReleasableWindow):
+    def __init__(self, parent):
+        super().__init__(parent)
+
+        self.load(
+            CW_PATH
+            / "Components"
+            / "dialogs"
+            / "X11CompatNoticeDialog.qml"
+        )
+        logger.info("X Compatible Mode notice dialog QML requested")
+
+
 class ThemeLoadErrorDialog(ReleasableWindow, QObject):
     failedThemeIdChanged = Signal(str)
     recoveredChanged = Signal(bool)

@@ -8,6 +8,7 @@ from PySide6.QtCore import Property, Slot, QObject, Signal, QCoreApplication
 from PySide6.QtGui import QGuiApplication
 from loguru import logger
 
+from src.bootstrap import is_x11_compat_active, is_x11_compat_supported
 from src.core.storage.directories import LOGS_PATH, ROOT_PATH
 from src.core.notification import NotificationProvider
 from src.core.utils.auto_startup import autostart_supported, enable_autostart, disable_autostart, is_autostart_enabled
@@ -247,6 +248,15 @@ class UtilsBackend(QObject):
         except Exception as e:
             logger.error(f"Failed to copy to clipboard: {e}")
             return False
+
+    # XWayland compatibility mode (Linux Wayland + XWayland sessions only)
+    @Property(bool, constant=True)
+    def x11CompatSupported(self):
+        return is_x11_compat_supported()
+
+    @Property(bool, constant=True)
+    def x11CompatActive(self):
+        return is_x11_compat_active()
 
     # 自启动
     @Property(bool, constant=True)
