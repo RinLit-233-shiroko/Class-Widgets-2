@@ -19,23 +19,17 @@ Widget {
 
     readonly property bool animated: settings.digit_animation !== false
     readonly property bool showSeconds: settings.show_seconds !== false
-    readonly property bool showDate: settings.show_date !== false
-    readonly property bool showYear: settings.show_year === true
-    readonly property bool showMonth: settings.show_month !== false
-    readonly property bool showDay: settings.show_day !== false
-    readonly property bool showWeekday: settings.show_weekday !== false
     readonly property bool alternateLayout: settings.title_mode === "alternate"
-    readonly property int alternateInterval: settings.alternate_interval || 3000
 
     property int titleMode: 0
 
     function dateString() {
-        if (!showDate)
+        if (settings.show_date === false)
             return ""
         let parts = []
-        if (showYear) parts.push("yyyy")
-        if (showMonth) parts.push("MMMM")
-        if (showDay) parts.push("d")
+        if (settings.show_year === true) parts.push("yyyy")
+        if (settings.show_month !== false) parts.push("MMMM")
+        if (settings.show_day !== false) parts.push("d")
         if (parts.length === 0)
             return ""
         let jsDate = new Date(dateTime.year, dateTime.month - 1, dateTime.day)
@@ -48,7 +42,7 @@ Widget {
 
     text: {
         let datePart = dateString()
-        let weekPart = showWeekday ? weekdayString() : ""
+        let weekPart = settings.show_weekday !== false ? weekdayString() : ""
         if (datePart !== "" && weekPart !== "") {
             if (alternateLayout)
                 return titleMode === 0 ? datePart : weekPart
@@ -59,8 +53,9 @@ Widget {
 
     Timer {
         id: titleTimer
-        interval: Math.max(500, alternateInterval)
-        running: root.alternateLayout && root.showDate && root.showWeekday
+        interval: Math.max(500, settings.alternate_interval || 3000)
+        running: root.alternateLayout && settings.show_date !== false
+            && settings.show_weekday !== false
         repeat: true
         onTriggered: root.titleMode = (root.titleMode + 1) % 2
     }
