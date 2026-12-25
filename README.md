@@ -24,6 +24,12 @@
 [//]: # ([![语言支持]&#40;https://hosted.weblate.org/widget/class-widgets/language-badge.svg&#41;]&#40;https://hosted.weblate.org/engage/class-widgets/&#41;)
 [//]: # (shieldio没这api说是，并且weblate自己提供的这个badge不支持自定义。。。总之就是不好看)
 
+<a href="https://cw.rinlit.cn/download">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://cw.rinlit.cn/downloadbadge/dark-zh.svg" />
+    <img src="https://cw.rinlit.cn/downloadbadge/light-zh.svg" height="54" alt="在官网下载 Class Widgets 2" />
+  </picture>
+</a>
 
 </div>
 
@@ -31,11 +37,10 @@
 > 我们已经正式发布第一个 Stable 版本！
 > 欢迎到我们的 GitHub 页面提交问题反馈，谢谢！
 >
-> 对于在 GitHub 下载过慢的用户，可以在下方的其他第三方链接下载您需要的版本，
-> 网盘中的文件会自动随版本发行而更新，也可使用 Class Widgets 中内置的更新功能以更新。
+> 对于中国内地的用户，推荐前往官方网站下载。或者在下方的分流链接中选择下载~
 > 
 > <div align="center">
-> <a href="https://github.com/RinLit-233-shiroko/Class-Widgets-2/releases">Release 页面</a> | <a href="https://dl.gemen.pp.ua">OneDrive</a> | <s><a href="https://cw.rinlit.cn/">官方网站（在建）</a></s>
+> <a href="https://github.com/RinLit-233-shiroko/Class-Widgets-2/releases">Release 页面</a> | <a href="https://dl.gemen.pp.ua">OneDrive</a>
 > </div>
 
 
@@ -109,7 +114,7 @@ Class Widgets 2 是新一代的电子化课程表展示工具，基于比前代�
 
 感谢 Weblate 提供的免费翻译平台
 
-[![翻译状态](https://hosted.weblate.org/widget/class-widgets/open-graph.png)](https://hosted.weblate.org/engage/class-widgets/)b
+[![翻译状态](https://hosted.weblate.org/widget/class-widgets/open-graph.png)](https://hosted.weblate.org/engage/class-widgets/)
 
 ## 星标历史
 

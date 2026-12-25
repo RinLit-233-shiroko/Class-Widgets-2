@@ -3,12 +3,13 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import RinUI
 import ClassWidgets.Components
-import "CoursePalette.js" as CoursePalette
+import "ColorPalette.js" as ColorPalette
 
-Clip {
-    id: subjectClip
-    width: subjectsGrid.cellWidth - 8
-    height: subjectsGrid.cellHeight - 6
+Card {
+    id: subjectCard
+    // 组件本身不依赖外部 GridView 的 id，调用方按自己的单元格尺寸设置 width/height。
+    implicitWidth: 248
+    implicitHeight: 86
 
     // 选择模式：由 Subjects.qml 顶部工具栏切换；selected 表示本卡片已被选中。
     property bool selectionMode: false
@@ -22,7 +23,7 @@ Clip {
 
     // 选择模式下点击切换选中状态，否则打开编辑窗口。
     onClicked: {
-        if (subjectClip.selectionMode)
+        if (subjectCard.selectionMode)
             selectionToggled(subjectId)
         else
             editRequested(
@@ -32,14 +33,14 @@ Clip {
     }
 
     // 选中/悬停高亮。用覆盖层而不是改写 Frame 的 border：
-    // Clip 的 border 别名指向 RinUI Frame 内部已绑定的属性，外部再写会与其绑定冲突。
+    // Card 的 border 别名指向 RinUI Frame 内部已绑定的属性，外部再写会与其绑定冲突。
     Rectangle {
         anchors.fill: parent
         z: 1
         color: "transparent"
-        radius: subjectClip.radius
-        border.width: subjectClip.selected || subjectClip.hovered ? 1 : 0
-        border.color: subjectClip.selected ? Colors.proxy.primaryColor
+        radius: subjectCard.radius
+        border.width: subjectCard.selected || subjectCard.hovered ? 1 : 0
+        border.color: subjectCard.selected ? Colors.proxy.primaryColor
                                            : Colors.proxy.controlBorderColor
     }
 
@@ -56,30 +57,30 @@ Clip {
         MenuItem {
             icon.name: "ic_fluent_edit_20_regular"
             text: qsTr("Edit")
-            enabled: !subjectClip.selectionMode
-            onTriggered: subjectClip.editRequested(
-                subjectClip.subjectId, subjectClip.subjectNameText, subjectClip.subjectSimplifiedNameText,
-                subjectClip.subjectTeacherText, subjectClip.subjectIcon, subjectClip.subjectColorText,
-                subjectClip.subjectLocationText, subjectClip.subjectIsLocal
+            enabled: !subjectCard.selectionMode
+            onTriggered: subjectCard.editRequested(
+                subjectCard.subjectId, subjectCard.subjectNameText, subjectCard.subjectSimplifiedNameText,
+                subjectCard.subjectTeacherText, subjectCard.subjectIcon, subjectCard.subjectColorText,
+                subjectCard.subjectLocationText, subjectCard.subjectIsLocal
             )
         }
         MenuItem {
             icon.name: "ic_fluent_delete_20_regular"
             text: qsTr("Remove")
-            enabled: !subjectClip.readOnly
-            onTriggered: subjectClip.deleteRequested(subjectClip.subjectId)
+            enabled: !subjectCard.readOnly
+            onTriggered: subjectCard.deleteRequested(subjectCard.subjectId)
         }
     }
 
     // 选择模式的勾选框，覆盖在卡片右上角。
     CheckBox {
         z: 2
-        visible: subjectClip.selectionMode
-        checked: subjectClip.selected
+        visible: subjectCard.selectionMode
+        checked: subjectCard.selected
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: 6
-        onClicked: subjectClip.selectionToggled(subjectClip.subjectId)
+        onClicked: subjectCard.selectionToggled(subjectCard.subjectId)
     }
 
     property string subjectId: modelData.id
@@ -99,10 +100,10 @@ Clip {
         : false
     readonly property real surfaceLuminance: darkTheme ? 0.05 : 0.72
     readonly property real textLuminance: darkTheme ? 0.60 : 0.05
-    readonly property color subjectIconBackgroundColor: CoursePalette.atLuminance(
+    readonly property color subjectIconBackgroundColor: ColorPalette.atLuminance(
         subjectBaseColor, surfaceLuminance
     )
-    readonly property color subjectIconColor: CoursePalette.atLuminance(
+    readonly property color subjectIconColor: ColorPalette.atLuminance(
         subjectBaseColor, textLuminance
     )
 

@@ -49,7 +49,6 @@ class Plugin(CW2Plugin):
                     "show_weekday": True,
                     "title_mode": "alternate",
                     "alternate_interval": 3000,
-                    "alternate_animation": False,
                 },
             },
             {

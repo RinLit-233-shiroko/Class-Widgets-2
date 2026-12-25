@@ -2,16 +2,17 @@ import ctypes
 import platform
 from pathlib import Path
 
-from PySide6.QtWidgets import QSystemTrayIcon
-from PySide6.QtGui import QIcon, QAction, QCursor
-from PySide6.QtCore import QObject, Signal, Slot, QPoint
 from loguru import logger
+from PySide6.QtCore import QObject, QPoint, Signal
+from PySide6.QtGui import QCursor, QIcon
+from PySide6.QtWidgets import QSystemTrayIcon
 
 from src.core import ASSETS_PATH
 
 
 class TrayIcon(QObject):
     togglePanel = Signal(QPoint)
+    leftClicked = Signal(QPoint)
 
     def __init__(self):
         super().__init__()
@@ -41,9 +42,11 @@ class TrayIcon(QObject):
             logger.error(f"Failed to set AppUserModelID: {e}")
 
     def on_click(self, reason):
-        # if reason == QSystemTrayIcon.ActivationReason.Trigger:
         pos = QCursor.pos()
-        self.togglePanel.emit(pos)
+        if reason == QSystemTrayIcon.ActivationReason.Trigger:
+            self.leftClicked.emit(pos)
+        else:
+            self.togglePanel.emit(pos)
 
     def push_update_notification(self, title: str, text: str):
         self.tray.showMessage(title, text, QIcon(Path(self.icon_paths["update_available"]).as_posix()), 10000)

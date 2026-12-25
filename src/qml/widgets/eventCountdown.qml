@@ -9,11 +9,11 @@ Widget {
     id: root
     text: {
         AppCentral.translator.language
-        return qsTranslate("eventCountdown", "Remaining")
+        return qsTr("Remaining")
     }
     property var countdown: AppCentral.scheduleRuntime.remainingTime || { "minute": 0, "second": 0 }
 
-    readonly property bool animated: !settings || settings.digit_animation !== false
+    readonly property bool animated: settings.digit_animation !== false
 
     // 统一布局，用 RowLayout 并根据 miniMode 控制内部排列
     RowLayout {
@@ -49,7 +49,7 @@ Widget {
                 }
                 Title {
                     visible: Configs.data.preferences.countdown_precision === "minute"
-                    text: qsTranslate("eventCountdown", " min")
+                    text: qsTr(" min")
                 }
 
                 Loader {

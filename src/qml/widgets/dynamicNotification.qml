@@ -15,6 +15,7 @@ Widget {
     property color notificationColor: Utils.primaryColor  // get theme color
     // property color notificationColor: "#605ed2"
     property bool hasNotification: false   // 新增，是否有通知
+    readonly property bool hasMessageText: notificationMessage.length > 0
 
     property int notificationDuration: Configs.data.notifications.default_duration || 8000 // 默认通知显示时间 4s
 
@@ -243,7 +244,9 @@ Widget {
                 id: titleLabel
                 color: "#FFF"
                 text: editMode || !root.enabled ? qsTr("No notification yet") : notificationTitle
-                maximumWidth: 150
+                maximumWidth: hasMessageText
+                    ? (miniMode ? 100 : 160)
+                    : (miniMode ? 240 : 320)
                 speed: 100
             }
             Rectangle {
@@ -256,6 +259,8 @@ Widget {
                 id: messageLabel
                 color: "#FFF"
                 text: notificationMessage
+                visible: hasMessageText
+                maximumWidth: miniMode ? 240 :  320
                 speed: 100
             }
         }

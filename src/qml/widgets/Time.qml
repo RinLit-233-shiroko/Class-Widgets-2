@@ -17,15 +17,15 @@ Widget {
         "second": 0
     }
 
-    readonly property bool animated: !settings || settings.digit_animation !== false
-    readonly property bool showSeconds: !settings || settings.show_seconds !== false
-    readonly property bool showDate: settings && settings.show_date === true
-    readonly property bool showYear: !settings || settings.show_year !== false
-    readonly property bool showMonth: !settings || settings.show_month !== false
-    readonly property bool showDay: !settings || settings.show_day !== false
-    readonly property bool showWeekday: settings && settings.show_weekday === true
-    readonly property bool alternateLayout: settings && settings.title_mode === "alternate"
-    readonly property int alternateInterval: settings && settings.alternate_interval ? settings.alternate_interval : 3000
+    readonly property bool animated: settings.digit_animation !== false
+    readonly property bool showSeconds: settings.show_seconds !== false
+    readonly property bool showDate: settings.show_date !== false
+    readonly property bool showYear: settings.show_year === true
+    readonly property bool showMonth: settings.show_month !== false
+    readonly property bool showDay: settings.show_day !== false
+    readonly property bool showWeekday: settings.show_weekday !== false
+    readonly property bool alternateLayout: settings.title_mode === "alternate"
+    readonly property int alternateInterval: settings.alternate_interval || 3000
 
     property int titleMode: 0
 
@@ -91,15 +91,6 @@ Widget {
             sourceComponent: root.animated ? animatedSecond : staticSecond
             visible: root.showSeconds
         }
-
-        Timer {
-            interval: 500
-            running: true
-            repeat: true
-            onTriggered: {
-                dateTime = backend.getDateTime()
-            }
-        }
     }
 
     Component {
@@ -139,9 +130,20 @@ Widget {
         }
     }
 
+    Connections {
+        target: AppCentral.scheduleRuntime
+        function onUpdated() {
+            if (backend) {
+                root.dateTime = backend.getDateTime()
+            }
+        }
+    }
+
     Component.onCompleted: {
         Qt.callLater(function() {
-            if (backend) dateTime = backend.getDateTime()
+            if (backend) {
+                dateTime = backend.getDateTime()
+            }
         })
     }
 }

@@ -145,19 +145,4 @@ SettingsLayout {
             }
         }
     }
-
-    SettingCard {
-        Layout.fillWidth: true
-
-        icon.name: "ic_fluent_arrow_rotate_clockwise_20_regular"
-        title: qsTr("Alternate Animation")
-        description: qsTr("Fade between the date and weekday instead of switching instantly.")
-
-        Switch {
-            id: alternateAnimSwitch
-            enabled: layoutComboBox.currentIndex === 1
-            onCheckedChanged: settings.alternate_animation = alternateAnimSwitch.checked
-            Component.onCompleted: alternateAnimSwitch.checked = settings.alternate_animation === true
-        }
-    }
 }

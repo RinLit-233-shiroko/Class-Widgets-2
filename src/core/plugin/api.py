@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 from loguru import logger
 from PySide6.QtCore import QObject, Signal
+from src import __plugin_api_version__
 
 # 导入所有API功能组件
 from .components import (
@@ -15,7 +16,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from src.core import AppCentral
 
-__version__ = "0.7.0"
+__version__ = __plugin_api_version__
 
 
 class PluginAPI:

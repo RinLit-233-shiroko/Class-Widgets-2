@@ -1,0 +1,6 @@
+#pragma once
+#define LAYERSHELLQT_EXPORT __attribute__((visibility("default")))
+#define LAYERSHELLQTINTERFACE_ENABLE_DEPRECATED_SINCE(major, minor) 0
+#define LAYERSHELLQTINTERFACE_DEPRECATED_VERSION(major, minor, text)
+#define LAYERSHELLQTINTERFACE_DEPRECATED_VERSION_X(major, minor, text)
+#define LAYERSHELLQTINTERFACE_BUILD_DEPRECATED_SINCE(major, minor) 0

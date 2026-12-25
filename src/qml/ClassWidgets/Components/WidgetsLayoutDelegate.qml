@@ -249,7 +249,20 @@ Item {
     }
 
     // 换位后 ListView 要下一帧才更新 x，补一次贴合避免被拖项闪跳
-    onXChanged: if (dragHandler.active) dragHandler.pinToPointer()
+    onXChanged: {
+        if (dragHandler.active)
+            dragHandler.pinToPointer()
+        host.notifyGeometry()
+    }
+
+    // 入场缩放、位移、拖拽等动画没有尺寸信号，主动通知布局以逐帧刷新窗口 mask。
+    onYChanged: host.notifyGeometry()
+    onWidthChanged: host.notifyGeometry()
+    onHeightChanged: host.notifyGeometry()
+    onScaleChanged: host.notifyGeometry()
+    onDragOffsetXChanged: host.notifyGeometry()
+    onDragOffsetYChanged: host.notifyGeometry()
+    onDragLiftChanged: host.notifyGeometry()
 
     WidgetLoader {
         id: loader
@@ -327,7 +340,9 @@ Item {
     // 越过邻居中心就立刻换位，邻居走 displaced 让位，松手前即可看到最终顺序
     DragHandler {
         id: dragHandler
-        enabled: host.editMode
+        // A modal dialog blocks regular clicks, but DragHandlers underneath can
+        // still take over the pointer grab, so disable reordering explicitly.
+        enabled: host.editMode && !host.dialogOpen
         target: null
 
         // 按下瞬间 delegate 中心的位置（指针锚点）

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import shutil
-import tempfile
 import threading
+import uuid
 from pathlib import Path
 
 from PySide6.QtCore import QThread, Signal
@@ -253,10 +253,16 @@ class PlazaUpdateWorker(QThread):
 
 
 def create_plugin_download_directory() -> Path:
-    """Create a private temporary directory for a plugin release."""
+    """Create a unique temporary directory that inherits parent ACLs."""
 
     TEMP_PATH.mkdir(parents=True, exist_ok=True)
-    return Path(tempfile.mkdtemp(prefix="class-widgets-plugin-", dir=TEMP_PATH))
+    while True:
+        candidate = TEMP_PATH / f"class-widgets-plugin-{uuid.uuid4().hex[:12]}"
+        try:
+            candidate.mkdir(parents=False, exist_ok=False)
+            return candidate
+        except FileExistsError:
+            continue
 
 
 def remove_plugin_download_directory(path: Path | None) -> None:

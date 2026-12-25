@@ -40,7 +40,12 @@ def _safe_exists(path: Path) -> bool:
 
 
 class PluginLoader:
-    def __init__(self, plugin_api: PluginAPI, external_path: Path):
+    def __init__(
+        self,
+        plugin_api: PluginAPI,
+        external_path: Path,
+        dev_paths: list[Path] | None = None,
+    ):
         """
         :param plugin_api: PluginAPI实例
         :param external_path: 外部插件目录路径
@@ -48,6 +53,7 @@ class PluginLoader:
         self.api: PluginAPI = plugin_api
         self.external_path: Path = external_path
         self.builtin_path: Path = BUILTIN_PLUGINS_PATH
+        self.dev_paths: list[Path] = [Path(path) for path in (dev_paths or [])]
         #: 扫描/加载过程中失败的插件，供 PluginManager 通知与诊断使用。
         self.failures: list[PluginLoadFailure] = []
         
@@ -157,16 +163,38 @@ class PluginLoader:
         for plugin_dir in self.discover_plugins_in_dir(external_path):
             meta = self._load_meta(plugin_dir, "external")
             if meta:
-                # API版本兼容性检查 - 标记但不阻止显示
-                if not check_api_version(meta["api_version"]):
-                    logger.warning(f"Plugin {meta['name']} API version {meta['api_version']} is incompatible.")
-                    meta["_compatible"] = False
-                else:
-                    meta["_compatible"] = True
-                
-                metas.append(meta)
+                self._append_scanned_meta(metas, meta)
+
+        for dev_dir in self.dev_paths:
+            dev_plugins = (
+                [dev_dir]
+                if _safe_exists(dev_dir / "cwplugin.json")
+                else self.discover_plugins_in_dir(dev_dir)
+            )
+            for plugin_dir in dev_plugins:
+                meta = self._load_meta(plugin_dir, "external")
+                if meta:
+                    meta["_dev"] = True
+                    self._append_scanned_meta(metas, meta)
         
         return metas
+
+    @staticmethod
+    def _append_scanned_meta(metas: list[PluginMeta], meta: PluginMeta) -> None:
+        """Append scanned metadata, letting a later dev source override same id."""
+        if not check_api_version(meta["api_version"]):
+            logger.warning(
+                f"Plugin {meta['name']} API version {meta['api_version']} is incompatible."
+            )
+            meta["_compatible"] = False
+        else:
+            meta["_compatible"] = True
+
+        for index, existing in enumerate(metas):
+            if existing.get("id") == meta.get("id"):
+                metas[index] = meta
+                return
+        metas.append(meta)
     
     @staticmethod
     def discover_plugins_in_dir(base_dir: Path) -> list[Path]:
