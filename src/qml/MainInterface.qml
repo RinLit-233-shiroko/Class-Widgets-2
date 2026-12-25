@@ -10,7 +10,9 @@ import ClassWidgets.Windows
 
 QQW.Window {
     id: root
-    visible: true
+    // On Wayland the window is shown by WidgetsWindow after deciding whether a
+    // wlr-layer-shell surface can be used (falling back to a normal xdg window).
+    visible: Qt.platform.pluginName !== "wayland"
     // 动态判断平台
     flags: {
         let result = Qt.FramelessWindowHint | Qt.Window | Qt.WindowStaysOnTopHint;
@@ -40,6 +42,7 @@ QQW.Window {
     height: Math.max(0, screen.height - 1)
 
     property bool initialized: false
+    property bool layerShellActive: false
     property alias editMode: widgetsLoader.editMode
     property bool mouseHovered: false
     property bool wakeActive: AppCentral.wake.active
@@ -50,7 +53,13 @@ QQW.Window {
             || Configs.data.interactions.hide.action === "floating_widget")
         && !fullyHidden && !wakeActive
 
+    onLayerShellActiveChanged: updateLayer()
+
     onMouseHoveredChanged: {
+        // Wayland surfaces/masks are not compatible with recreating the window
+        // through flag changes; opacity still reacts to mouseHovered.
+        if (Qt.platform.pluginName === "wayland")
+            return
         root.flags = mouseHovered
             ? root.flags | Qt.WindowTransparentForInput
             : root.flags & ~Qt.WindowTransparentForInput
@@ -217,6 +226,9 @@ QQW.Window {
     }
 
     function updateLayer() {
+        // The native layer-shell integration owns stacking on Wayland.
+        if (root.layerShellActive)
+            return
         if (AppCentral.wake.active) {
             root.flags &= ~Qt.WindowStaysOnBottomHint
             root.flags |= Qt.WindowStaysOnTopHint

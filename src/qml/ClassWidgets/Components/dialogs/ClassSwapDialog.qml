@@ -16,7 +16,19 @@ QQW.Window {
     visible: false
     title: qsTr("Class Swap")
     color: "transparent"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    // Linux 下浮动显示但不置顶：X11 使用 Dialog 窗口类型让平铺 WM 将其作为对话框浮动；
+    // Wayland（如 niri）会将固定尺寸的窗口自动浮出。其他平台保持原有行为。
+    readonly property bool linuxWaylandFloating: Qt.platform.os === "linux"
+        && Qt.platform.pluginName === "wayland"
+    flags: {
+        let result = Qt.Window | Qt.FramelessWindowHint
+        if (Qt.platform.os === "linux" && Qt.platform.pluginName !== "wayland")
+            result |= Qt.Dialog
+        return result
+    }
+    readonly property real frameWidth: panelRoot.width + shadowMargin * 2
+    minimumWidth: linuxWaylandFloating ? frameWidth : 0
+    maximumWidth: linuxWaylandFloating ? frameWidth : 16777215
 
     // 面板四周留出的投影空间 / room for the drop shadow
     readonly property int shadowMargin: 32
@@ -25,8 +37,10 @@ QQW.Window {
     readonly property int titleBarHeight: 32
     readonly property int dialogRadius: Theme.currentTheme.appearance.windowRadius
 
-    width: panelRoot.width + shadowMargin * 2
+    width: frameWidth
     height: panelRoot.height + shadowMargin * 2
+    minimumHeight: linuxWaylandFloating ? panelRoot.height + shadowMargin * 2 : 0
+    maximumHeight: linuxWaylandFloating ? panelRoot.height + shadowMargin * 2 : 16777215
 
     Component.onCompleted: {
         // 首次显示时居中，之后用户可以自由拖动。
