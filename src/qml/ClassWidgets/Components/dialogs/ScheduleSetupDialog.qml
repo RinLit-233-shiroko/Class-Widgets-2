@@ -15,6 +15,8 @@ Dialog {
     property string enteredName: ""
     property string startDate: Qt.formatDate(new Date(), "yyyy-MM-dd")
     property int maxWeekCycle: 2
+    property var importGroupOptions: []
+    property string selectedImportGroup: ""
     property string errorText: ""
 
     readonly property string effectiveName: enteredName.length > 0 ? enteredName : suggestedName
@@ -57,7 +59,7 @@ Dialog {
         },
         {
             title: qsTr("Import from File"),
-            description: qsTr("Import a Class Widgets 2, iCalendar, CSES, or Class Widgets 1 schedule file."),
+            description: qsTr("Import a Class Widgets 2, ClassIsland, iCalendar, CSES, or Class Widgets 1 schedule file."),
             icon: "ic_fluent_arrow_import_20_regular"
         }
     ]
@@ -83,6 +85,13 @@ Dialog {
             icon: "ic_fluent_document_data_20_regular",
             image: PathManager.images("icons/smart_teach.svg"),
             id: "cses"
+        },
+        {
+            title: qsTr("ClassIsland 2 Profile"),
+            description: "*.json",
+            image: PathManager.images("icons/class-is-land.svg"),
+            id: "classisland",
+            beta: true
         },
         {
             title: qsTr("Class Widgets 1 Schedule"),
@@ -113,6 +122,8 @@ Dialog {
         enteredName = ""
         startDate = Qt.formatDate(new Date(), "yyyy-MM-dd")
         maxWeekCycle = 2
+        importGroupOptions = []
+        selectedImportGroup = ""
         navigationPending = false
         pendingStep = -1
         normalPageExit.stop()
@@ -148,9 +159,33 @@ Dialog {
         const cycle = AppCentral.scheduleManager.scheduleIO.getImportMaxWeekCycle(
             selectedFile,
             formatOptions[selectedFormat].id,
-            startDate
+            startDate,
+            selectedImportGroup
         )
         maxWeekCycle = cycle > 0 ? cycle : 1
+    }
+
+    function loadImportGroups() {
+        importGroupOptions = []
+        selectedImportGroup = ""
+        const formatId = formatOptions[selectedFormat].id
+        if (!selectedFile || formatId !== "classisland")
+            return
+        const groups = AppCentral.scheduleManager.scheduleIO.getImportGroups(
+            selectedFile,
+            formatId
+        ) || []
+        importGroupOptions = groups
+        if (groups.length === 0)
+            return
+        let selectedIndex = 0
+        for (let i = 0; i < groups.length; i++) {
+            if (groups[i].isSelected) {
+                selectedIndex = i
+                break
+            }
+        }
+        selectedImportGroup = groups[selectedIndex].id
     }
 
     function switchTo(step) {
@@ -203,6 +238,7 @@ Dialog {
 
             suggestedName = makeValidName(fileStem(selectedFile))
             enteredName = ""
+            loadImportGroups()
             refreshImportCycle()
             switchTo(2)
             return
@@ -239,7 +275,8 @@ Dialog {
                 selectedFile,
                 formatOptions[selectedFormat].id,
                 startDate,
-                effectiveName
+                effectiveName,
+                selectedMode === 1 ? selectedImportGroup : ""
             )
         }
 
@@ -578,6 +615,58 @@ Dialog {
                                     return qsTr("Cannot duplicate existing name (⊙x⊙;)")
                                 return qsTr("Great! That's it. ヾ(≧▽≦*)o")
                             }
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
+                    visible: root.selectedMode === 1
+                        && root.formatOptions[root.selectedFormat].id === "classisland"
+                        && root.importGroupOptions.length > 1
+
+                    ColumnLayout {
+                        Layout.preferredWidth: 200
+                        Layout.maximumWidth: 200
+                        spacing: 0
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Class plan group")
+                            typography: Typography.Body
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Choose which ClassIsland class plan group to import.")
+                            typography: Typography.Caption
+                            color: Colors.proxy.textSecondaryColor
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    ComboBox {
+                        id: importGroupBox
+                        Layout.preferredWidth: 200
+                        Layout.alignment: Qt.AlignVCenter
+                        model: root.importGroupOptions
+                        textRole: "name"
+                        valueRole: "id"
+                        currentIndex: {
+                            for (let i = 0; i < root.importGroupOptions.length; i++) {
+                                if (root.importGroupOptions[i].id === root.selectedImportGroup)
+                                    return i
+                            }
+                            return 0
+                        }
+                        onActivated: {
+                            root.selectedImportGroup = currentValue
+                            root.refreshImportCycle()
                         }
                     }
                 }

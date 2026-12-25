@@ -27,96 +27,14 @@ Item {
         if (backend) Qt.callLater(function() { root.refresh() })
     }
 
-    property bool classHideEnabled: backend && backend.classHideEnabled
-    property string classHideDays: backend ? backend.classHideDays : ""
-    property string classHideStart: backend ? backend.classHideStart : ""
-    property string classHideEnd: backend ? backend.classHideEnd : ""
-    property bool classHideInClass: false
-    property bool scheduleInClass: typeof AppCentral !== "undefined"
-        && AppCentral.scheduleRuntime && AppCentral.scheduleRuntime.currentStatus === "class"
-    property bool notificationInClass: false
-    property bool inClass: root.scheduleInClass || root.notificationInClass || root.classHideInClass
-
-    function containsClassStart(txt) {
-        return txt.indexOf(qsTranslate("overlay", "Class starts")) >= 0 || txt.indexOf(qsTranslate("overlay", "Class begins")) >= 0
-    }
-
-    function containsClassEnd(txt) {
-        return txt.indexOf(qsTranslate("overlay", "Class over")) >= 0 || txt.indexOf(qsTranslate("overlay", "Class ends")) >= 0
-            || txt.indexOf(qsTranslate("overlay", "Class dismissed")) >= 0 || txt.indexOf(qsTranslate("overlay", "Class finished")) >= 0
-            || txt.indexOf(qsTranslate("overlay", "End of class")) >= 0 || txt.indexOf(qsTranslate("overlay", "Break")) >= 0
-    }
-
-    Connections {
-        target: typeof AppCentral !== "undefined" && AppCentral.notification ? AppCentral.notification : null
-        function onNotified(payload) {
-            if (!payload) return
-            var txt = String(payload.title || "") + " " + String(payload.message || "")
-            if (root.containsClassStart(txt)) {
-                root.notificationInClass = true
-                notifRecoverTimer.restart()
-            } else if (root.containsClassEnd(txt)) {
-                root.notificationInClass = false
-                notifRecoverTimer.stop()
-            }
-        }
-    }
-
-    Timer {
-        id: notifRecoverTimer
-        interval: 90 * 60 * 1000
-        repeat: false
-        onTriggered: root.notificationInClass = false
-    }
-
-    function parseTimeStr(t) {
-        var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "").trim())
-        if (!m) return -1
-        return parseInt(m[1], 10) * 60 + parseInt(m[2], 10)
-    }
-
-    function computeInClass() {
-        if (!root.classHideEnabled) return false
-        var now = new Date()
-        var wd = now.getDay()
-        var day = wd === 0 ? 7 : wd
-        if (root.classHideDays.indexOf(String(day)) < 0) return false
-        var s = root.parseTimeStr(root.classHideStart)
-        var e = root.parseTimeStr(root.classHideEnd)
-        if (s < 0 || e < 0 || s >= e) return false
-        var cur = now.getHours() * 60 + now.getMinutes()
-        return cur >= s && cur < e
-    }
-
-    function updateClassState() { root.classHideInClass = root.computeInClass() }
-
-    onClassHideEnabledChanged: root.updateClassState()
-    onClassHideDaysChanged: root.updateClassState()
-    onClassHideStartChanged: root.updateClassState()
-    onClassHideEndChanged: root.updateClassState()
-
-    Timer {
-        interval: 30000
-        running: true
-        repeat: true
-        onTriggered: root.updateClassState()
-    }
-
-    Connections {
-        target: backend
-        function onClassHideChanged() {
-            root.updateClassState()
-        }
-    }
-
     property var members: []
     property int activeIndex: 0
-    property var defs: WidgetsModel ? WidgetsModel.definitionsList : []
+    property var defs: WidgetsModel.definitionsList
     property var sizeMap: ({})
     property int listSpacing: 10
     readonly property int maxW: root.maxSize().w
     readonly property int maxH: root.maxSize().h
-    property string frameMode: (settings && settings.frame_mode) ? settings.frame_mode : "max"
+    property string frameMode: settings.frame_mode
     readonly property bool emptyState: root.members.length === 0
     readonly property int autoW: Math.max(root.overlayListMode ? 260 : (root.emptyState ? 200 : 96),
         (root.frameMode === "auto" ? root.activeSize().w : root.maxW) + root.switchBarSpace)
@@ -149,82 +67,23 @@ Item {
 
     property int switchBarSpace: root.showSwitchBar && root.members.length > 1 ? 48 : 0
 
-    readonly property bool lyricGateActive: false
-    property var contentMap: ({})
-
-    function isGatedMember(typeId) {
-        return typeId === "com.lyricsisland"
-            || typeId === "com.seiraiharaguchi.mediawidgets"
-    }
-
-    function memberHasContent(key, typeId) {
-        if (!root.isGatedMember(typeId)) return true
-        var v = root.contentMap[key]
-        return v === undefined ? true : v
-    }
-
-    function memberRotatable(m) {
-        if (!root.lyricGateActive || !m) return true
-        return root.memberHasContent(m.key, m.typeId)
-    }
-
-    function reportContent(key, val) {
-        if (root.contentMap[key] === val) return
-        var m = root.contentMap
-        m[key] = val
-        root.contentMap = m
-    }
-
-    function backendHasContent(item) {
-        if (!item || !item.backend) return true
-        var b = item.backend
-        try {
-            if (b.lyricStatus !== undefined) return String(b.lyricStatus) === "ok"
-            if (b.hasLyrics !== undefined) return !!b.hasLyrics
-            if (b.isPlaying !== undefined) return !!b.isPlaying
-            if (b.hasMedia !== undefined) return !!b.hasMedia
-            if (b.playing !== undefined) return !!b.playing
-        } catch (e) {}
-        return true
-    }
-
-    readonly property bool gateHide: {
-        if (!root.lyricGateActive || root.members.length === 0) return false
-        for (var i = 0; i < root.members.length; i++) {
-            if (root.memberRotatable(root.members[i])) return false
-        }
-        return true
-    }
-
-    function pollContent() {
-        for (var k = 0; k < memberRepeater.count; k++) {
-            var obj = memberRepeater.itemAt(k)
-            if (obj && obj.item) root.reportContent(obj.memberId, root.backendHasContent(obj.item))
-        }
-    }
-
     readonly property bool miniMode: Configs.data.preferences.mini_mode
 
-    implicitWidth: root.gateHide ? 0 : root.autoW
-    implicitHeight: root.gateHide
-        ? 0
-        : (root.overlayListMode ? Math.max(80, root.listTotalH())
-                                : (root.miniMode ? 56 : root.autoH))
+    implicitWidth: root.autoW
+    implicitHeight: root.overlayListMode ? Math.max(80, root.listTotalH())
+                                         : (root.miniMode ? 56 : root.autoH)
     width: implicitWidth
     height: implicitHeight
     Behavior on implicitWidth {
-        enabled: !root.gateHide
         NumberAnimation { duration: 320; easing.type: Easing.InOutCubic }
     }
     Behavior on implicitHeight {
-        enabled: !root.gateHide
         NumberAnimation { duration: 320; easing.type: Easing.InOutCubic }
     }
-    visible: root.overlayListMode || !root.gateHide
 
-    property int carouselInterval: settings && settings.interval_ms ? settings.interval_ms : 5000
+    property int carouselInterval: settings.interval_ms
 
-    property bool showSwitchBar: settings && settings.show_switch_bar !== false
+    property bool showSwitchBar: settings.show_switch_bar
 
     Timer {
         id: carouselTimer
@@ -235,22 +94,8 @@ Item {
         onTriggered: {
             var n = root.members.length
             if (n === 0) return
-            var i = root.activeIndex
-            for (var k = 0; k < n; k++) {
-                i = (i + 1) % n
-                if (root.memberRotatable(root.members[i])) {
-                    root.activeIndex = i
-                    return
-                }
-            }
+            root.activeIndex = (root.activeIndex + 1) % n
         }
-    }
-
-    Timer {
-        interval: 1000
-        repeat: true
-        running: root.lyricGateActive
-        onTriggered: root.pollContent()
     }
 
     Connections {
@@ -317,15 +162,6 @@ Item {
         }
     }
 
-    function nameOf(typeId) {
-        var d = root.findDef(typeId)
-        return d ? (d.name || typeId) : typeId
-    }
-
-    function removeMemberByKey(k) {
-        if (root.backend) root.backend.removeMember(root.instanceId, k)
-    }
-
     function openMemberSettings(i) {
         var m = root.members[i]
         if (!m) return
@@ -358,7 +194,6 @@ Item {
 
     Component.onCompleted: {
         if (backend) refresh()
-        root.updateClassState()
     }
 
     Rectangle {
@@ -519,7 +354,6 @@ Item {
                                             memberLoader.item.height)
                     })
                 }
-                root.reportContent(memberId, root.backendHasContent(item))
             }
 
             Connections {
@@ -559,7 +393,7 @@ Item {
         objectName: "switchBar"
         readonly property bool barVisible: root.showSwitchBar && root.members.length > 1
             && !root.overlayListMode
-            && !Configs.data.interactions.hide.state && !root.inClass
+            && !Configs.data.interactions.hide.state
         visible: opacity > 0.01
         opacity: barVisible ? 1 : 0
         Behavior on opacity {

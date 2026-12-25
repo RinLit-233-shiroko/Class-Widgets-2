@@ -10,12 +10,13 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QFileDialog
 from loguru import logger
 
+from src.bootstrap import get_dev_launch_options
 from src.core.storage.directories import PLUGIN_CACHE_PATH, PLUGINS_PATH
 from src.core.plugin import CW2Plugin, PluginAPI
 from src.core.plugin.archive import PluginArchiveInstaller
 from src.core.plugin.errors import plugin_install_error_message
 from src.core.plugin.loader import PluginLoader, check_api_version
-from src.core.plugin.models import PluginMeta, PluginConflict
+from src.core.plugin.models import PluginLoadFailure, PluginMeta, PluginConflict
 from src.core.plugin.workers import (
     PlazaDownloadWorker,
     PlazaUpdateWorker,
@@ -65,9 +66,11 @@ class PluginManager(QObject):
         # 存放 plugin_id -> plugin instance
         self._plugins: dict[str, CW2Plugin] = {}
         self.metas: list[PluginMeta] = []  # 所有找到的插件 meta
+        self._plugin_load_failures: list[PluginLoadFailure] = []
         self.enabled_plugins: set[str] = set(getattr(self.app_central.configs.plugins, "enabled", []))
 
         self.external_path: Path = PLUGINS_PATH
+        self._dev_options = get_dev_launch_options()
         self.archive_installer = PluginArchiveInstaller(self.external_path)
         self._download_thread: PlazaDownloadWorker | None = None
         self._download_dir: Path | None = None
@@ -91,7 +94,11 @@ class PluginManager(QObject):
         self._plaza_activity.changed.connect(self.plazaActivityChanged)
         self._plaza_notifications = PlazaNotificationPublisher(app_central, parent=self)
 
-        self.loader: PluginLoader = PluginLoader(plugin_api, self.external_path)
+        self.loader: PluginLoader = PluginLoader(
+            plugin_api,
+            self.external_path,
+            dev_paths=self._dev_options.plugin_dirs,
+        )
         app_central.retranslate.connect(self._on_retranslate)
         logger.info("Plugin Manager initialized.")
         self.initialized.emit()
@@ -140,6 +147,15 @@ class PluginManager(QObject):
         # 安全模式：只加载内置插件。外部插件虽然出现在清单里（供用户配置），
         # 但它们的代码一行都不会被导入。
         enabled = list(self.enabled_plugins)
+        if not self.app_central.safeMode and self._dev_options.plugin_dirs:
+            dev_ids = [
+                str(meta.get("id"))
+                for meta in self.metas
+                if meta.get("_dev") and meta.get("id")
+            ]
+            enabled.extend(pid for pid in dev_ids if pid not in enabled)
+            if dev_ids:
+                logger.info("Dev mode: auto-enabling plugins: {}", ", ".join(dev_ids))
         if self.app_central.safeMode:
             builtin_ids = {
                 str(meta.get("id"))
@@ -149,6 +165,7 @@ class PluginManager(QObject):
             enabled = [pid for pid in enabled if pid in builtin_ids]
             logger.warning("Safe mode: external plugins are not loaded")
         self._plugins = self.loader.load_plugins(self.metas, enabled)
+        self._plugin_load_failures = list(self.loader.failures)
         self._report_plugin_load_failures()
         self.pluginListChanged.emit()
 
@@ -162,7 +179,7 @@ class PluginManager(QObject):
                 "stage": failure.stage,
                 "error": failure.error,
             }
-            for failure in self.loader.failures
+            for failure in self._plugin_load_failures
         ]
 
     def _report_plugin_load_failures(self) -> None:
@@ -171,7 +188,7 @@ class PluginManager(QObject):
         以前加载失败的插件只会写一行 exception 日志然后悄悄消失，用户既不知道
         少了什么，也无从排查。
         """
-        failures = self.loader.failures
+        failures = self._plugin_load_failures
         if not failures:
             return
 
@@ -339,6 +356,34 @@ class PluginManager(QObject):
     def pendingPluginOperations(self) -> list[dict]:
         return self._pending_operations()
 
+    @Slot(str, result=bool)
+    def clearPendingOperation(self, plugin_id: str) -> bool:
+        """Drop a pending (typically failed) deferred operation for one plugin."""
+        target_id = str(plugin_id or "").strip()
+        if not target_id:
+            return False
+        operations = self._pending_operations()
+        remaining = []
+        removed = False
+        for item in operations:
+            if self._operation_plugin_id(item) != target_id:
+                remaining.append(item)
+                continue
+            removed = True
+            archive = item.get("archive_path")
+            if archive and item.get("type") == "install":
+                try:
+                    Path(str(archive)).unlink(missing_ok=True)
+                except OSError:
+                    pass
+        if not removed:
+            return False
+        self._save_pending_operations(remaining)
+        if not remaining and self._install_status in {"Error", "PendingRestart"}:
+            self._install_error = ""
+            self._set_install_status("Idle")
+        return True
+
     def apply_pending_operations(self) -> None:
         """Apply deferred file changes before external plugins are scanned."""
         operations = self._pending_operations()
@@ -375,8 +420,11 @@ class PluginManager(QObject):
                 logger.info(f"Applied pending plugin {operation_type}: {plugin_id}")
             except Exception as error:
                 logger.exception(f"Failed to apply pending plugin operation for {plugin_id}: {error}")
-                remaining.append(operation)
-                self._install_error = plugin_install_error_message(str(error))
+                error_message = plugin_install_error_message(str(error))
+                failed_operation = dict(operation)
+                failed_operation["error"] = error_message
+                remaining.append(failed_operation)
+                self._install_error = error_message
         self.app_central.configs.plugins.enabled = list(self.enabled_plugins)
         self._save_pending_operations(remaining)
         if remaining:
@@ -607,6 +655,8 @@ class PluginManager(QObject):
         for meta in self.metas:
             if meta.get("_type") != "external":
                 continue
+            if meta.get("_dev"):
+                continue
             plugin_id = str(meta.get("id", ""))
             installed_version = str(meta.get("version", ""))
             if plugin_id and installed_version:
@@ -695,6 +745,9 @@ class PluginManager(QObject):
         meta = self._plugin_meta(plugin_id)
         if not meta or meta.get("_type") != "external":
             return False
+        if meta.get("_dev"):
+            logger.warning("Refusing to update dev plugin {}", plugin_id)
+            return False
         base_url = self._plaza_base_url()
         if not base_url or self._install_is_active_or_paused() or self._has_pending_operation(plugin_id):
             return False
@@ -770,6 +823,10 @@ class PluginManager(QObject):
         if self.app_central.configs.isKeyLocked("plugins.enabled"):
             logger.warning("Attempt to modify locked config key: plugins.enabled. Blocked.")
             return
+        meta = self._plugin_meta(pid)
+        if meta and meta.get("_dev"):
+            logger.info(f"Dev plugin {pid} is always enabled while developing.")
+            return
         if enabled:
             logger.info(f"Enabled plugin {pid}")
             self.enabled_plugins.add(pid)
@@ -818,6 +875,9 @@ class PluginManager(QObject):
         # 内置插件卸载不了
         if meta.get("_type") == "builtin":
             logger.warning(f"Plugin {pid} is builtin and cannot be uninstalled.")
+            return False
+        if meta.get("_dev"):
+            logger.warning(f"Plugin {pid} is a dev plugin and cannot be uninstalled.")
             return False
 
         try:

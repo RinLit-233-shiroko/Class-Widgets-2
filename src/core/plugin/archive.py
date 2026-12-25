@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import tempfile
 import time
+import uuid
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -98,7 +98,7 @@ class PluginArchiveInstaller:
             raise PluginArchiveError(f"Plugin '{archive_info.plugin_id}' is already installed.")
 
         self.staging_path.mkdir(parents=True, exist_ok=True)
-        staging_dir = Path(tempfile.mkdtemp(prefix="install-", dir=self.staging_path))
+        staging_dir = self._create_work_dir(self.staging_path, "install-")
         extracted_plugin = staging_dir / archive_info.plugin_id
         backup_dir: Path | None = None
         target_moved = False
@@ -117,7 +117,7 @@ class PluginArchiveInstaller:
             self.plugins_path.mkdir(parents=True, exist_ok=True)
             if target.exists():
                 self.backup_path.mkdir(parents=True, exist_ok=True)
-                backup_dir = Path(tempfile.mkdtemp(prefix=f"{archive_info.plugin_id}-", dir=self.backup_path))
+                backup_dir = self._create_work_dir(self.backup_path, f"{archive_info.plugin_id}-")
                 backup_target = backup_dir / archive_info.plugin_id
                 self._rename_with_retry(target, backup_target)
                 target_moved = True
@@ -148,6 +148,23 @@ class PluginArchiveInstaller:
             previous_version=previous_version,
             replaced=previous_version is not None,
         )
+
+    @staticmethod
+    def _create_work_dir(parent: Path, prefix: str) -> Path:
+        """Create a unique directory inheriting parent ACLs.
+
+        Avoid ``tempfile.mkdtemp()`` here because Python 3.12+ on Windows applies
+        a protected ``0o700`` DACL (stripping inherited ACEs). Renaming the
+        extracted plugin directory into ``plugins/`` preserves that restrictive
+        ACL and can lock non-elevated users out with WinError 5 (issue #215).
+        """
+        while True:
+            candidate = parent / f"{prefix}{uuid.uuid4().hex[:12]}"
+            try:
+                candidate.mkdir(parents=False, exist_ok=False)
+                return candidate
+            except FileExistsError:
+                continue
 
     @classmethod
     def _rename_with_retry(cls, source: Path, destination: Path) -> None:

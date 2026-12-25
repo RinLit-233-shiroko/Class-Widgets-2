@@ -74,5 +74,4 @@ SettingsLayout {
             Component.onCompleted: switchBarSwitch.checked = settings.show_switch_bar !== false
         }
     }
-
 }

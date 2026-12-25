@@ -22,6 +22,32 @@ class ScheduleServices:
     def _get_reschedule_map(self) -> dict:
         return self.app_central.configs.schedule.reschedule_day
 
+    @staticmethod
+    def _timeline_priority(day: Timeline) -> tuple[int, int, int, tuple[int, ...]]:
+        """Return the merge priority, from broad rules to specific rules.
+
+        The editor and runtime must agree on which timeline wins when several
+        timelines provide the same time slot.  A date rule is absolute; among
+        weekly rules, a narrower weekday and a narrower week rule are more
+        specific than their broad counterparts.
+        """
+        if day.date:
+            return (4, 0, 0, ())
+
+        weekdays = day.dayOfWeek
+        day_priority = 7 - len(weekdays) if weekdays else 0
+        weekday_order = tuple(sorted(weekdays or []))
+        rule = normalize_week_rule(day.weeks)
+        if isinstance(rule, list):
+            week_priority = 3
+        elif rule is None or rule == WeekType.ALL:
+            week_priority = 1
+        else:
+            week_priority = 2
+        # For equal specificity, show/apply weekday rules in Monday-first
+        # order instead of relying on their storage order.
+        return (0, day_priority, week_priority, weekday_order)
+
     def get_day_entries(self, schedule: ScheduleData, now: datetime) -> Optional[Timeline]:
         """
         返回当前日期对应的 Timeline（深拷贝，应用 override，不修改原始数据）。
@@ -74,6 +100,9 @@ class ScheduleServices:
                     day.weeks, absolute_week, max_week_cycle, cycle_week
                 )
             ]
+            # Merge from least specific to most specific so specific rules
+            # replace the entries from broad weekly skeletons.
+            matched_days.sort(key=self._timeline_priority)
         else:
             matched_days = [matched_day]
 
@@ -90,26 +119,32 @@ class ScheduleServices:
             merged[key] for key in sorted(merged, key=lambda k: k[0])
         ]
 
-        # 应用 override 到副本
+        overrides_by_entry: dict[str, list[Timetable]] = {}
+        for override in schedule.overrides:
+            overrides_by_entry.setdefault(override.entryId, []).append(override)
+
+        # 应用 override 到副本：基础规则先应用，具体规则后应用。
         for entry in day_copy.entries:
             subject_overridden = False
             title_overridden = False
-            for override in schedule.overrides:
-                if override.entryId != entry.id:
-                    continue
-                if self._override_applies(
+            applicable = []
+            for override in overrides_by_entry.get(entry.id, []):
+                priority = self._override_priority(
                     override, weekday, absolute_week, max_week_cycle, cycle_week
-                ):
-                    if override.subjectId:
-                        entry.subjectId = override.subjectId
-                        subject_overridden = True
-                    if override.title:
-                        entry.title = override.title
-                        title_overridden = True
-                    if override.startTime:
-                        entry.startTime = override.startTime
-                    if override.endTime:
-                        entry.endTime = override.endTime
+                )
+                if priority is not None:
+                    applicable.append((priority, override))
+            for _, override in sorted(applicable, key=lambda item: item[0]):
+                if override.subjectId:
+                    entry.subjectId = override.subjectId
+                    subject_overridden = True
+                if override.title:
+                    entry.title = override.title
+                    title_overridden = True
+                if override.startTime:
+                    entry.startTime = override.startTime
+                if override.endTime:
+                    entry.endTime = override.endTime
 
             if subject_overridden and not title_overridden:
                 entry.title = None
@@ -132,6 +167,30 @@ class ScheduleServices:
             ):
                 return False
         return True
+
+    @staticmethod
+    def _override_priority(
+        override: Timetable,
+        weekday: int,
+        absolute_week: int,
+        max_week_cycle: int = 1,
+        cycle_week: Optional[int] = None,
+    ) -> Optional[int]:
+        """Return how specific an applicable override is, or ``None``.
+
+        A specific-week list (3) wins over a cycle position or parity rule (2),
+        which wins over an unrestricted rule (1).
+        """
+        if not ScheduleServices._override_applies(
+            override, weekday, absolute_week, max_week_cycle, cycle_week
+        ):
+            return None
+        rule = normalize_week_rule(override.weeks)
+        if rule is None or rule == WeekType.ALL:
+            return 1
+        if isinstance(rule, list):
+            return 3
+        return 2
 
     @staticmethod
     def get_current_entry(day: Timeline, now: Optional[datetime] = None) -> Optional[Entry]:

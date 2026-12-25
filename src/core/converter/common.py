@@ -80,7 +80,10 @@ def build_meta(
 def to_cw_time(time: str | int) -> str:
     """Normalize supported source time values to CW2 HH:MM."""
     if isinstance(time, str):
-        parsed = datetime.strptime(time, "%H:%M:%S")
+        try:
+            parsed = datetime.strptime(time, "%H:%M:%S")
+        except ValueError:
+            parsed = datetime.strptime(time, "%H:%M")
     elif isinstance(time, int):
         hours = time // 3600
         minutes = time // 60 % 60

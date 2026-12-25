@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import RinUI
 import ClassWidgets.Components
 import QtQuick.Window as QQW
-import "../editor/CoursePalette.js" as CoursePalette
+import "../editor/ColorPalette.js" as ColorPalette
 
 // 换课窗口 / Class Swap
 // 普通窗口：可拖动、可被 Alt+Tab / 任务栏选中，且不置顶。样式与行为对齐
@@ -16,7 +16,19 @@ QQW.Window {
     visible: false
     title: qsTr("Class Swap")
     color: "transparent"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    // Linux 下浮动显示但不置顶：X11 使用 Dialog 窗口类型让平铺 WM 将其作为对话框浮动；
+    // Wayland（如 niri）会将固定尺寸的窗口自动浮出。其他平台保持原有行为。
+    readonly property bool linuxWaylandFloating: Qt.platform.os === "linux"
+        && Qt.platform.pluginName === "wayland"
+    flags: {
+        let result = Qt.Window | Qt.FramelessWindowHint
+        if (Qt.platform.os === "linux" && Qt.platform.pluginName !== "wayland")
+            result |= Qt.Dialog
+        return result
+    }
+    readonly property real frameWidth: panelRoot.width + shadowMargin * 2
+    minimumWidth: linuxWaylandFloating ? frameWidth : 0
+    maximumWidth: linuxWaylandFloating ? frameWidth : 16777215
 
     // 面板四周留出的投影空间 / room for the drop shadow
     readonly property int shadowMargin: 32
@@ -25,8 +37,10 @@ QQW.Window {
     readonly property int titleBarHeight: 32
     readonly property int dialogRadius: Theme.currentTheme.appearance.windowRadius
 
-    width: panelRoot.width + shadowMargin * 2
+    width: frameWidth
     height: panelRoot.height + shadowMargin * 2
+    minimumHeight: linuxWaylandFloating ? panelRoot.height + shadowMargin * 2 : 0
+    maximumHeight: linuxWaylandFloating ? panelRoot.height + shadowMargin * 2 : 16777215
 
     Component.onCompleted: {
         // 首次显示时居中，之后用户可以自由拖动。
@@ -685,10 +699,10 @@ QQW.Window {
         id: pageChooseTarget
         Item {
             id: pageTargetRoot
-            // 精简版 SubjectClip：只保留学科图标与名字，选中时加主导色边框。
+            // 精简版 SubjectCard：只保留学科图标与名字，选中时加主导色边框。
             Component {
                 id: subjectCardComponent
-                Clip {
+                Card {
                     id: subjectCard
                     readonly property string subjectId: modelData && modelData.id
                         ? String(modelData.id) : ""
@@ -711,8 +725,8 @@ QQW.Window {
                             return
                         classSwapWindow.selectSubject(subjectId, subjectName)
                     }
-                    // 选中高亮使用主导色边框：Clip 的 border 别名与 Frame 内部绑定冲突，
-                    // 因此与 SubjectClip 一样用覆盖层实现。
+                    // 选中高亮使用主导色边框：Card 的 border 别名与 Frame 内部绑定冲突，
+                    // 因此与 SubjectCard 一样用覆盖层实现。
                     Rectangle {
                         anchors.fill: parent
                         z: 1
@@ -751,15 +765,15 @@ QQW.Window {
                             color: Colors.proxy.textColor
                         }
                     }
-                    // 与 SubjectClip / ScheduleCourseCard 一致的色彩推导
+                    // 与 SubjectCard / ScheduleCourseCard 一致的色彩推导
                     readonly property bool darkTheme: Theme.currentTheme
                         ? Theme.currentTheme.isDark : false
                     readonly property real surfaceLuminance: darkTheme ? 0.05 : 0.72
                     readonly property real textLuminance: darkTheme ? 0.60 : 0.05
-                    readonly property color iconBackgroundColor: CoursePalette.atLuminance(
+                    readonly property color iconBackgroundColor: ColorPalette.atLuminance(
                         subjectBaseColor, surfaceLuminance
                     )
-                    readonly property color iconColor: CoursePalette.atLuminance(
+                    readonly property color iconColor: ColorPalette.atLuminance(
                         subjectBaseColor, textLuminance
                     )
                 }

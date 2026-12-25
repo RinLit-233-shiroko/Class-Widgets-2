@@ -11,6 +11,16 @@ ApplicationWindow {
     title: qsTr("What's New ╰(*°▽°*)╯")
     width: Screen.width * 0.4
     height: Screen.height * 0.6
+
+    // Linux 下浮动显示但不置顶：X11 在 ApplicationWindow 已有 flags 上追加 Dialog 窗口类型，
+    // 让平铺 WM 将其作为对话框浮动；Wayland（如 niri）会将固定尺寸的窗口自动浮出。
+    // 其他平台保持原有行为。
+    readonly property bool linuxWaylandFloating: Qt.platform.os === "linux"
+        && Qt.platform.pluginName === "wayland"
+    minimumWidth: linuxWaylandFloating ? Screen.width * 0.4 : 0
+    maximumWidth: linuxWaylandFloating ? Screen.width * 0.4 : 16777215
+    minimumHeight: linuxWaylandFloating ? Screen.height * 0.6 : 0
+    maximumHeight: linuxWaylandFloating ? Screen.height * 0.6 : 16777215
     
     property int currentPage: 0
     property int pendingPage: -1
@@ -23,6 +33,8 @@ ApplicationWindow {
     }
 
     Component.onCompleted: {
+        if (Qt.platform.os === "linux" && Qt.platform.pluginName !== "wayland")
+            whatsNewWindow.flags |= Qt.Dialog
         updateContent()
     }
 

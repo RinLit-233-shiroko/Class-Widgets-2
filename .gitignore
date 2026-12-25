@@ -201,3 +201,6 @@ logs/
 .touch_probe/
 wer-kernel-*/
 .cwplugin_backups/
+tests
+scripts/*
+!scripts/build_wayland_layer_shell.sh

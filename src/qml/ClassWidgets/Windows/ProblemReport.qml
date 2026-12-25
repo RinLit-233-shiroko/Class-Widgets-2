@@ -14,7 +14,19 @@ QQW.Window {
     visible: false
     title: qsTr("Problem Report")
     color: "transparent"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    // Linux 下浮动显示但不置顶：X11 使用 Dialog 窗口类型让平铺 WM 将其作为对话框浮动；
+    // Wayland（如 niri）会将固定尺寸的窗口自动浮出。其他平台保持原有行为。
+    readonly property bool linuxWaylandFloating: Qt.platform.os === "linux"
+        && Qt.platform.pluginName === "wayland"
+    flags: {
+        let result = Qt.Window | Qt.FramelessWindowHint
+        if (Qt.platform.os === "linux" && Qt.platform.pluginName !== "wayland")
+            result |= Qt.Dialog
+        return result
+    }
+    readonly property real frameWidth: panelRoot.width + shadowMargin * 2
+    minimumWidth: linuxWaylandFloating ? frameWidth : 0
+    maximumWidth: linuxWaylandFloating ? frameWidth : 16777215
 
     // 面板四周留出的投影空间 / room for the drop shadow
     readonly property int shadowMargin: 32
@@ -23,38 +35,43 @@ QQW.Window {
     // 详细信息默认折叠 / Technical details start collapsed
     property bool detailsExpanded: false
 
-    width: panelRoot.width + shadowMargin * 2
-    height: panelRoot.height + shadowMargin * 2
+    width: frameWidth
 
-    // 展开 / 收起时保持不变，从中心向上下两侧expand
+    property real collapsedPanelHeight: 0
+    readonly property real expandedPanelHeight:
+        (collapsedPanelHeight > 0 ? collapsedPanelHeight : panel.implicitHeight)
+        + contentLayout.spacing + detailsLayout.implicitHeight
+
+    height: expandedPanelHeight + shadowMargin * 2
+    minimumHeight: linuxWaylandFloating ? expandedPanelHeight + shadowMargin * 2 : 0
+    maximumHeight: linuxWaylandFloating ? expandedPanelHeight + shadowMargin * 2 : 16777215
+
+    // 面板围绕这个屏幕坐标展开，拖动窗口时自动更新。
     property real centerY: 0
-    // 内部重定位标记，避免 onYChanged 把程序自己设的 y 又当成用户拖动。
-    property bool recentering: false
 
-    function moveToCenter(force) {
-        if (force || problemReportWindow.centerY === 0)
-            problemReportWindow.centerY = Screen.virtualY + Screen.height / 2
-        problemReportWindow.recentering = true
+    function centerOnScreen() {
+        problemReportWindow.x = Math.round((Screen.width - problemReportWindow.width) / 2) + Screen.virtualX
+        problemReportWindow.centerY = Screen.virtualY + Screen.height / 2
         problemReportWindow.y = Math.round(problemReportWindow.centerY - problemReportWindow.height / 2)
-        problemReportWindow.recentering = false
     }
 
-    onHeightChanged: moveToCenter(false)
+    onHeightChanged: {
+        if (problemReportWindow.centerY === 0)
+            problemReportWindow.centerY = Screen.virtualY + Screen.height / 2
+        problemReportWindow.y = Math.round(problemReportWindow.centerY - problemReportWindow.height / 2)
+    }
 
     onYChanged: {
-        if (!problemReportWindow.recentering)
-            problemReportWindow.centerY = problemReportWindow.y + problemReportWindow.height / 2
+        // 忽略重定位时的取整误差，避免多次展开后中心点慢慢漂移。
+        const currentCenter = problemReportWindow.y + problemReportWindow.height / 2
+        if (Math.abs(currentCenter - problemReportWindow.centerY) > 1)
+            problemReportWindow.centerY = currentCenter
     }
 
+    // 首次显示时居中，之后用户可以自由拖动。
     onVisibleChanged: {
         if (problemReportWindow.visible)
-            moveToCenter(true)
-    }
-
-    Component.onCompleted: {
-        // 首次显示时居中，之后用户可以自由拖动。
-        problemReportWindow.x = Math.round((Screen.width - problemReportWindow.width) / 2) + Screen.virtualX
-        moveToCenter(true)
+            Qt.callLater(problemReportWindow.centerOnScreen)
     }
 
     onClosing: function(event) {
@@ -121,9 +138,18 @@ QQW.Window {
 
     Item {
         id: panelRoot
-        anchors.centerIn: parent
+        // 显式居中：窗口先于面板动画改变高度时，centerIn 可能仍按旧窗口高度定位，
+        // 导致面板被顶出窗口、顶部内容被吞掉。
+        x: Math.round((problemReportWindow.width - width) / 2)
+        y: Math.round((problemReportWindow.height - height) / 2)
         width: problemReportWindow.dialogWidth
         height: panel.implicitHeight
+
+        // 布局稳定且详情完整收起时，记录折叠高度。
+        onHeightChanged: {
+            if (!problemReportWindow.detailsExpanded && detailsArea.implicitHeight === 0)
+                problemReportWindow.collapsedPanelHeight = height
+        }
 
         // 投影 / Elevation
         Rectangle {

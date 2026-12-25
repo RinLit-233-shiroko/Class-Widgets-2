@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Effects
 import RinUI
 
 Dialog {
@@ -16,18 +15,15 @@ Dialog {
     property string overlayInstanceId: ""
 
     property var defs: {
-        if (typeof WidgetsModel !== "undefined" && WidgetsModel.definitionsList) {
-            var list = []
-            var raw = WidgetsModel.definitionsList
-            for (var i = 0; i < raw.length; i++) {
-                if (raw[i].id === "classwidgets.overlay"
-                        || raw[i].id === "classwidgets.dynamicNotification")
-                    continue
-                list.push(raw[i])
-            }
-            return list
+        var list = []
+        var raw = WidgetsModel.definitionsList
+        for (var i = 0; i < raw.length; i++) {
+            if (raw[i].id === "classwidgets.overlay"
+                    || raw[i].id === "classwidgets.dynamicNotification")
+                continue
+            list.push(raw[i])
         }
-        return []
+        return list
     }
 
     property var selectedWidget: widgetsListView.currentIndex >= 0
@@ -39,12 +35,10 @@ Dialog {
     }
 
     onOpened: {
-        if (typeof WidgetsModel !== "undefined" && WidgetsModel.definitionsList) {
-            for (var i = 0; i < WidgetsModel.definitionsList.length; i++) {
-                if (WidgetsModel.definitionsList[i].id === "classwidgets.overlay") {
-                    overlayBackend = WidgetsModel.definitionsList[i].backend_obj
-                    break
-                }
+        for (var i = 0; i < WidgetsModel.definitionsList.length; i++) {
+            if (WidgetsModel.definitionsList[i].id === "classwidgets.overlay") {
+                overlayBackend = WidgetsModel.definitionsList[i].backend_obj
+                break
             }
         }
         if (widgetsListView.currentIndex < 0 && widgetsListView.count > 0)
@@ -95,7 +89,6 @@ Dialog {
             }
         }
         ColumnLayout {
-            id: widgetInfoLayout
             Layout.fillWidth: true
             Layout.fillHeight: true
 

@@ -77,8 +77,10 @@ class ReleasableWindow(RinUIWindow):
         self._cleanup_engine()
 
     def _cleanup_engine(self):
-        self.engine.clearComponentCache()
-        self.engine.collectGarbage()
+        # deleteLater() defers destruction; clearing cache early can crash
+        # while QML/plugin objects still use it. Keep owner/context alive until
+        # engine teardown cleans its cache.
+        self.engine.destroyed.connect(lambda _obj=None, owner=self: None)
         self.engine.deleteLater()
 
 
