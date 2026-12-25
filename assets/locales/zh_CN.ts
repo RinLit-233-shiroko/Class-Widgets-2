@@ -371,107 +371,107 @@ You can continue to open another one, or close this window.</source>
         <translation type="vanished">第 %1 周</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="68"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="82"/>
         <source>Monday</source>
         <translation>周一</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="68"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="82"/>
         <source>Tuesday</source>
         <translation>周二</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="68"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="82"/>
         <source>Wednesday</source>
         <translation>周三</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="68"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="82"/>
         <source>Thursday</source>
         <translation>周四</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="69"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="83"/>
         <source>Friday</source>
         <translation>周五</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="69"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="83"/>
         <source>Saturday</source>
         <translation>周六</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="69"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="83"/>
         <source>Sunday</source>
         <translation>周日</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="75"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="89"/>
         <source>Week {value}</source>
         <translation>第 {value} 周</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="78"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="92"/>
         <source>Week</source>
         <translation>周</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="82"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="96"/>
         <source>Odd</source>
         <translation>单</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="83"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="97"/>
         <source>Even</source>
         <translation>双</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="115"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="129"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="119"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="133"/>
         <source>Swap with &quot;%1&quot;</source>
         <translation>与“%1”交换</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="120"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="134"/>
         <source>Swap</source>
         <translation>换课</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="122"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="136"/>
         <source>Replace subject with &quot;%1&quot;</source>
         <translation>替换为“%1”</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="123"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="137"/>
         <source>Replace</source>
         <translation>替换</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="442"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="456"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="633"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="647"/>
         <source>Pick a course to swap with another course of the day, or to replace its subject.</source>
         <translation>选择一个课程以与当日的其他课程学科互相交换，或替换课程学科。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="785"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="799"/>
         <source>Now pick another course of the day to swap with, or a subject to replace it with.</source>
         <translation>现在，可选择将其与当日的其他课程学科互相交换，或替换课程学科。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="796"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="810"/>
         <source>Swap with another course</source>
         <translation>与另一课程交换</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="803"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="817"/>
         <source>Replace with a subject</source>
         <translation>替换为其他学科</translation>
     </message>
@@ -500,12 +500,12 @@ You can continue to open another one, or close this window.</source>
         <translation type="vanished">确认换课</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="545"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="559"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="545"/>
+        <location filename="../../src/qml/ClassWidgets/Components/dialogs/ClassSwapDialog.qml" line="559"/>
         <source>Back</source>
         <translation>返回</translation>
     </message>
@@ -3818,97 +3818,97 @@ It&apos;s incompatible and may cause unexpected issues.</source>
         <translation>问题报告</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="193"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="207"/>
         <source>Problem Report - Class Widgets</source>
         <translation>问题报告 - Class Widgets</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="261"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="275"/>
         <source>Class Widgets ran into a problem  (&gt;_&lt;)</source>
         <translation>您的 Class Widgets 遇到了问题  (&gt;_&lt;)</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="269"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="283"/>
         <source>Sorry about that - Class Widgets ran into a problem it could not solve on its own and had to stop. Your class data has been saved automatically, so nothing is lost.
 You can try restarting. If you suspect a plugin or theme is involved, restart in safe mode to find the problematic component.</source>
         <translation>十分抱歉，Class Widgets 遇到了无法自动解决的问题导致运行中断。
 您可以尝试重新启动。若怀疑是插件或主题等额外修改导致的，建议以“安全模式”重新启动以排查。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="397"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="411"/>
         <source>View details</source>
         <translation>查看详细情况</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="441"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="455"/>
         <source>Operating system</source>
         <translation>操作系统</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="450"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="464"/>
         <source>Class Widgets version</source>
         <translation>Class Widgets 版本</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="459"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="473"/>
         <source>Uptime</source>
         <translation>运行时间</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="468"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="482"/>
         <source>Installed plugins</source>
         <translation>已安装的插件</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="507"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="521"/>
         <source>Copy summary</source>
         <translation>复制摘要</translation>
     </message>
     <message>
         <location filename="../../src/core/windows/problem_report.py" line="226"/>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="544"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="558"/>
         <source>Export logs</source>
         <extracomment>日志导出时附带的最大日志尾部长度。</extracomment>
         <translation>导出日志</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="554"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="568"/>
         <source>Ignore and continue</source>
         <translation>忽略并强制继续</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="566"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="580"/>
         <source>Restart in safe mode</source>
         <translation>重新启动并进入安全模式</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="562"/>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="572"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="576"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="586"/>
         <source>Restart</source>
         <translation>重新启动</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="288"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="302"/>
         <source>Smart detection</source>
         <translation>智能检测</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="295"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="309"/>
         <source>Class Widgets noticed that this problem was caused by the plugin &quot;%1&quot;. You can try disabling it and restarting right away.</source>
         <translation>Class Widgets 注意到了该问题由插件“%1”引发。您可以尝试禁用插件，并直接重新启动。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="364"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="378"/>
         <source>* High risk, disabling it is recommended</source>
         <translation>* 高风险，建议禁用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="382"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="396"/>
         <source>Disabled</source>
         <translation>已禁用</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="382"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/ProblemReport.qml" line="396"/>
         <source>Disable</source>
         <translation>禁用</translation>
     </message>
@@ -6520,7 +6520,7 @@ Class Widgets has restored the default theme.</source>
         <translation type="vanished">发现并下载插件</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="73"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="88"/>
         <source>What&apos;s New</source>
         <translation>更新摘要</translation>
     </message>
@@ -6541,7 +6541,7 @@ Class Widgets has restored the default theme.</source>
         <translation type="vanished">快捷方式</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="174"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="189"/>
         <source>Reschedule Day</source>
         <translation>调休</translation>
     </message>
@@ -6555,27 +6555,27 @@ Class Widgets has restored the default theme.</source>
         <translation>快捷面板</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="93"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="108"/>
         <source>Switch your schedule</source>
         <translation>切换课程表</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="141"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="156"/>
         <source>Debugger</source>
         <translation>调试器</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="153"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="168"/>
         <source>Restart</source>
         <translation>重启</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="161"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="176"/>
         <source>Restart required</source>
         <translation>需要重新启动</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="168"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/TrayPanel.qml" line="183"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
@@ -7116,12 +7116,12 @@ Go to &quot;Settings&quot; → &quot;Update&quot; for more details.</source>
         <translation>更新摘要╰(*°▽°*)╯</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/WhatsNew.qml" line="173"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/WhatsNew.qml" line="185"/>
         <source>Feature Title</source>
         <translation>专题</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Windows/WhatsNew.qml" line="182"/>
+        <location filename="../../src/qml/ClassWidgets/Windows/WhatsNew.qml" line="194"/>
         <source>Feature description will appear here...</source>
         <translation>特征说明见本文.......</translation>
     </message>
