@@ -17,10 +17,15 @@ Item {
     property bool editMode: false
     property bool menuVisible: false
     property bool hide: Configs.data.interactions.hide.state
+    property bool wakeMode: AppCentral.wake.active
+    property bool wakeClosing: AppCentral.wake.closing
+    property bool fullyHidden: Configs.data.interactions.fully_hide === true
     property bool floatingMode: hide
         && (Configs.data.interactions.tapped_action === "floating_widget"
             || Configs.data.interactions.hide.action === "floating_widget")
     property var preferences: Configs.data.preferences
+
+    visible: !fullyHidden || wakeMode || editMode
 
     property real dragOffsetX: 0
     property real dragOffsetY: 0
@@ -53,16 +58,39 @@ Item {
         NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
     }
 
-    layer.enabled: Qt.platform.os === "osx" && isTopPosition
-    layer.effect: OpacityMask {
-        maskSource: Rectangle {
-            width: widgetsContainer.width
-            height: widgetsContainer.height
-            gradient: Gradient {
-                orientation: Gradient.Vertical
-                GradientStop { position: 0; color: Qt.alpha("white", 1.0 - hideFade) }
-                GradientStop { position: 0.75; color: Qt.alpha("white", 1.0 - hideFade * 0.95) }
-                GradientStop { position: 0.95; color: "white" }
+    layer.enabled: wakeMode || (Qt.platform.os === "osx" && isTopPosition)
+    layer.effect: wakeMode ? wakeShadowEffect : fadeMaskEffect
+
+    Component {
+        id: wakeShadowEffect
+        DropShadow {
+            source: widgetsContainer
+            radius: 28
+            samples: 49
+            color: "#40000000"
+            verticalOffset: 8
+            horizontalOffset: 0
+            transparentBorder: true
+            cached: true
+            opacity: widgetsContainer.wakeClosing ? 0 : 1
+            Behavior on opacity {
+                NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
+            }
+        }
+    }
+
+    Component {
+        id: fadeMaskEffect
+        OpacityMask {
+            maskSource: Rectangle {
+                width: widgetsContainer.width
+                height: widgetsContainer.height
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
+                    GradientStop { position: 0; color: Qt.alpha("white", 1.0 - hideFade) }
+                    GradientStop { position: 0.75; color: Qt.alpha("white", 1.0 - hideFade * 0.95) }
+                    GradientStop { position: 0.95; color: "white" }
+                }
             }
         }
     }
@@ -75,7 +103,7 @@ Item {
     // 会导致初始就处于隐藏状态时完全没有过渡（甚至位置不对）。
     // 编辑模式优先于隐藏：隐藏状态下进入编辑时先回到正常/居中位置，
     // 退出编辑后 hide 仍为真，再滑回隐藏位置。
-    property real hideProgress: (hide && !editMode) ? 1 : 0
+    property real hideProgress: (hide && !editMode && !(wakeMode && !wakeClosing) && !fullyHidden) ? 1 : 0
     property real editProgress: editMode ? 1 : 0
 
     onHideChanged: hideFade = hide ? 1.0 : 0.0
@@ -175,6 +203,20 @@ Item {
     onYChanged: contentGeometryChanged()
     onWidthChanged: contentGeometryChanged()
     onHeightChanged: contentGeometryChanged()
+    onVisibleChanged: {
+        contentGeometryChanged()
+        if (visible)
+            maskSettleTimer.restart()
+    }
+
+    // 从隐藏恢复时小组件会重播入场缩放动画（带过冲），动画期间没有几何信号，
+    // 等动画结束再通知一次，让 Python 端 mask 按最终尺寸重新裁剪。
+    Timer {
+        id: maskSettleTimer
+        interval: 1100
+        repeat: false
+        onTriggered: contentGeometryChanged()
+    }
 
     Behavior on opacity {
         NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
@@ -222,6 +264,7 @@ Item {
         spacing: widgetsContainer.spacing
         // 水平视口足够大，保证所有 delegate 都被实例化而不被回收
         viewportWidth: 100000
+        externalDialogOpen: addDialog.visible
 
         onGeometryChanged: widgetsContainer.contentGeometryChanged()
         onEditRequested: widgetsContainer.editMode = true

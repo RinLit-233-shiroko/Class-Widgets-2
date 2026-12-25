@@ -445,7 +445,11 @@ class ScheduleRuntime(QObject):
         # Preparation bell notification
         if (
             self.next_entries and len(self.next_entries) > 0 and
-            self.current_status == EntryType.PREPARATION
+            self.current_status == EntryType.PREPARATION and
+            (
+                self.current_entry is None or
+                self.current_entry.type not in {EntryType.CLASS, EntryType.ACTIVITY}
+            )
         ):
             try:
                 next_entry = self.next_entries[0]

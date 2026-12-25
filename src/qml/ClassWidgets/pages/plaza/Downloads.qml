@@ -55,6 +55,15 @@ FluentPage {
         return false
     }
 
+    function pendingOperationError(pluginId) {
+        var operations = PluginManager.pendingPluginOperations || []
+        for (var i = 0; i < operations.length; ++i) {
+            if (operations[i].plugin_id === pluginId)
+                return String(operations[i].error || "")
+        }
+        return ""
+    }
+
     function updateItems() {
         var result = []
         var items = PluginManager.plazaPlugins || []
@@ -267,34 +276,49 @@ FluentPage {
                 model: root.installedPlazaItems()
 
                 delegate: PlazaStatusCard {
+                    readonly property string pendingError: root.pendingOperationError(modelData.id)
+                    readonly property bool waitingRestart: root.hasPendingOperation(modelData.id)
+                                                           && !pendingError
+
                     pluginName: modelData.name || modelData.id
                     pluginAuthor: modelData.author || qsTr("Unknown author")
                     pluginIcon: modelData.icon || ""
-                    middleText: root.hasPendingOperation(modelData.id)
-                                ? qsTr("Update downloaded. Restart to apply")
-                                : modelData.update_error
-                                ? qsTr("Update check unavailable")
-                                : modelData.update_available
-                                  ? qsTr("v%1 -> v%2").arg(modelData.version).arg(modelData.latest_version)
-                                  : qsTr("Updated at %1").arg(modelData.local_updated_at || qsTr("Unknown"))
-                    middleTextColor: root.hasPendingOperation(modelData.id)
-                                ? Colors.proxy.textColor
-                                : modelData.update_error
+                    middleText: pendingError
+                                ? pendingError
+                                : waitingRestart
+                                  ? qsTr("Update downloaded. Restart to apply")
+                                  : modelData.update_error
+                                    ? qsTr("Update check unavailable")
+                                    : modelData.update_available
+                                      ? qsTr("v%1 -> v%2").arg(modelData.version).arg(modelData.latest_version)
+                                      : qsTr("Updated at %1").arg(modelData.local_updated_at || qsTr("Unknown"))
+                    middleTextColor: pendingError || (!waitingRestart && modelData.update_error)
                                      ? Colors.proxy.systemCriticalColor
                                      : Colors.proxy.textColor
-                    primaryActionVisible: modelData.update_available
-                                              && !root.hasPendingOperation(modelData.id)
-                    primaryActionEnabled: !PluginManager.plazaInstallActive
-                                              && !root.hasPendingOperation(modelData.id)
-                    primaryActionText: qsTr("Update")
-                    primaryActionIcon: "ic_fluent_arrow_sync_20_regular"
+                    primaryActionVisible: (pendingError && !waitingRestart)
+                                          || (modelData.update_available && !waitingRestart)
+                    primaryActionEnabled: !PluginManager.plazaInstallActive && !waitingRestart
+                    primaryActionText: pendingError && !modelData.update_available
+                                       ? qsTr("Dismiss")
+                                       : qsTr("Update")
+                    primaryActionIcon: pendingError && !modelData.update_available
+                                       ? "ic_fluent_dismiss_20_regular"
+                                       : "ic_fluent_arrow_sync_20_regular"
                     enableSwitchVisible: true
                     pluginEnabled: PluginManager.isPluginEnabled(modelData.id)
 
                     onEnableToggled: function(checked) {
                         PluginManager.setPluginEnabled(modelData.id, checked)
                     }
-                    onPrimaryActionRequested: PluginManager.installPlazaUpdate(modelData.id)
+                    onPrimaryActionRequested: {
+                        if (pendingError) {
+                            PluginManager.clearPendingOperation(modelData.id)
+                            if (modelData.update_available)
+                                PluginManager.installPlazaUpdate(modelData.id)
+                            return
+                        }
+                        PluginManager.installPlazaUpdate(modelData.id)
+                    }
                     onOpenStoreRequested: root.openPlugin(modelData.id)
                     onCopyLinkRequested: root.copyStoreUrl(modelData.id)
                 }

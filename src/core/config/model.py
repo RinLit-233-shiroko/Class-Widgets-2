@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from enum import Enum
-from typing import Optional
 from collections.abc import Callable
+from enum import Enum
 
-from pydantic import BaseModel, Field, Extra, PrivateAttr, field_validator, model_validator
-from PySide6.QtCore import QLocale, QCoreApplication, Property
 from loguru import logger
+from pydantic import BaseModel, Extra, Field, PrivateAttr, model_validator
+from PySide6.QtCore import QCoreApplication, QLocale
 
 from src import __version__, __version_type__
+
 from ..notification import NotificationProviderConfig
 
-type JsonScalar = Optional[str | int | float | bool]
+type JsonScalar = str | int | float | bool | None
 type JsonData = JsonScalar | dict[str, "JsonData"] | list["JsonData"]
 
 GITHUB_MIRRORS: dict[str, str] = {
@@ -21,8 +21,8 @@ GITHUB_MIRRORS: dict[str, str] = {
 
 
 class ConfigBaseModel(BaseModel):
-    _on_change: Optional[Callable[[], None]] = PrivateAttr(default=None)
-    _config_path: Optional[str] = PrivateAttr(default=None)
+    _on_change: Callable[[], None] | None = PrivateAttr(default=None)
+    _config_path: str | None = PrivateAttr(default=None)
     _locked_keys: set[str] = PrivateAttr(default_factory=set)
 
     def __init__(self, **data):
@@ -31,7 +31,7 @@ class ConfigBaseModel(BaseModel):
             if isinstance(value, ConfigBaseModel):
                 value._on_change = self._on_change
 
-    def _bind_context(self, value: ConfigBaseModel, path: Optional[str] = None) -> None:
+    def _bind_context(self, value: ConfigBaseModel, path: str | None = None) -> None:
         """将当前模型的变更回调、路径和锁定配置传递给嵌套模型。"""
         value._on_change = self._on_change
         value._config_path = path
@@ -44,9 +44,9 @@ class ConfigBaseModel(BaseModel):
 
     def _bind_runtime_context(
         self,
-        path: Optional[str],
+        path: str | None,
         locked_keys: set[str],
-        on_change: Optional[Callable[[], None]],
+        on_change: Callable[[], None] | None,
     ) -> None:
         """绑定独立运行时模型的配置路径、锁定集合和变更回调。"""
         self._config_path = path
@@ -94,15 +94,42 @@ class CountdownPrecision(str, Enum):
     SECOND = "second"
     MINUTE = "minute"
 
-class TapAction(str, Enum):  # 小组件点击触发的行为
+class WidgetTapAction(str, Enum):  # 点击小组件触发的行为
     HIDE = "hide"  # 隐藏
     MINI_MODE = "mini_mode"  # 切换迷你模式
     FLOATING_WIDGET = "floating_widget"  # 切换浮窗模式
 
+
+class AutoHideAction(str, Enum):  # 自动隐藏触发的行为
+    HIDE = "hide"  # 隐藏
+    MINI_MODE = "mini_mode"  # 切换迷你模式
+    FLOATING_WIDGET = "floating_widget"  # 切换浮窗模式
+    FULLY_HIDE = "fully_hide"  # 全部隐藏小组件
+
+
+class WakeTrigger(str, Enum):
+    TRAY_CLICK = "tray_click"  # 单击托盘图标
+    HOTKEY = "hotkey"  # 快捷键
+    BOTH = "both"  # 二者皆可
+
+
+class WakeConfig(ConfigBaseModel):
+    """
+    唤醒配置
+    """
+    enabled: bool = False  # 总开关
+    trigger: WakeTrigger = WakeTrigger.BOTH  # 触发方式
+    hotkey: str = "F9"  # 全局快捷键
+
+    class Config:
+        use_enum_values = True
+        validate_assignment = True
+        validate_default = True
+
 class WidgetEntry(ConfigBaseModel):
     type_id: str
     instance_id: str
-    settings: Optional[dict[str, JsonData]] = Field(default_factory=dict)
+    settings: dict[str, JsonData] | None = Field(default_factory=dict)
 
 class LocaleConfig(ConfigBaseModel):
     """
@@ -127,7 +154,9 @@ class HideInteractionsConfig(ConfigBaseModel):
     clicked: bool = True  # 点击时
     maximized: bool = False  # 窗口最大化
     fullscreen: bool = False   # 窗口全屏
-    action: TapAction = TapAction.HIDE  # 触发隐藏时的行为（隐藏 / 切换迷你模式 / 浮窗）
+    action: AutoHideAction = AutoHideAction.HIDE  # 触发隐藏时的行为（隐藏 / 切换迷你模式 / 浮窗 / 全部隐藏）
+    no_hide_subjects: list[str] = Field(default_factory=list)  # 永不自动隐藏的课程名称（对所有课表、所有隐藏触发条件生效）
+    last_exempt_schedule: str = ""  # “永不自动隐藏”选择器上次查看的课表（仅用于恢复界面状态）
 
     class Config:
         use_enum_values = True
@@ -159,7 +188,7 @@ class PreferencesConfig(ConfigBaseModel):
     widgets_hide_depth: Optional[int] = None  # 隐藏深度（px）；None 表示按平台默认
     widgets_layer: ZOrder = ZOrder.TOP  # 小组件置顶/置底
 
-    display: Optional[str] = None  # 指定显示器
+    display: str | None = None  # 指定显示器
     mini_mode: bool = False  # 迷你
     lighting_effect: bool = True  # 光影效果
     countdown_precision: CountdownPrecision = CountdownPrecision.SECOND  # 倒计时显示精度
@@ -169,6 +198,7 @@ class PreferencesConfig(ConfigBaseModel):
         "com.classwidgets.plugin-plaza",
         "com.classwidgets.reschedule-day",
         "com.classwidgets.class-swap",
+        "com.classwidgets.fully-hide",
     ])
 
     widgets_presets: dict[str, list[WidgetEntry]] = Field(
@@ -185,8 +215,8 @@ class PreferencesConfig(ConfigBaseModel):
     font: str = Field(default="Microsoft YaHei")  # 字体
     font_weight: int = 600  # 字重
 
-    floating_widget_x: Optional[int] = None  # 浮窗位置 X
-    floating_widget_y: Optional[int] = None  # 浮窗位置 Y
+    floating_widget_x: int | None = None  # 浮窗位置 X
+    floating_widget_y: int | None = None  # 浮窗位置 Y
 
     class Config:
         use_enum_values = True
@@ -201,7 +231,9 @@ class InteractionsConfig(ConfigBaseModel):
     """
     hover_fade: bool = False  # 鼠标悬停时淡出
     hide: HideInteractionsConfig = Field(default_factory=HideInteractionsConfig)  # 隐藏配置
-    tapped_action: TapAction = TapAction.HIDE  # 点击小组件触发的行为
+    fully_hide: bool = False  # 全部隐藏状态（与 hide.state 独立，持久化）
+    tapped_action: WidgetTapAction = WidgetTapAction.HIDE  # 点击小组件触发的行为
+    wake: WakeConfig = Field(default_factory=WakeConfig)  # 唤醒配置
 
     class Config:
         use_enum_values = True
@@ -251,11 +283,11 @@ class NotificationsConfig(ConfigBaseModel):
     所有通知配置，包括全局设置和各提供者配置
     """
     enabled: bool = True  # 全局通知开关
-    default_sound: Optional[str] = None  # 默认铃声
+    default_sound: str | None = None  # 默认铃声
     volume: float = 0.7  # 通知音量 (0.0-1.0)
     providers: dict[str, NotificationProviderConfig] = Field(default_factory=dict)
     default_duration: int = 8000 # ms 默认通知时长
-    
+
     # 按通知级别设置的默认音频文件（默认为空字符串）
     level_sounds: dict[int, str] = Field(default_factory=lambda: {
         0: "",     # INFO - 普通提示音

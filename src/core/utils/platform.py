@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import sys
 from typing import TYPE_CHECKING
 
@@ -7,7 +8,8 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 from loguru import logger
 
-from src.core.storage.directories import ASSETS_PATH
+from src.bootstrap import get_dev_launch_options
+from src.core.storage.directories import ASSETS_PATH, WORK_PATH
 
 if TYPE_CHECKING:
     from src.core.utils.instance_locker import SingleInstanceGuard
@@ -22,7 +24,12 @@ class PlatformIntegration:
         from src.core.utils.instance_locker import SingleInstanceGuard
 
         self.app = app
-        self.instance_guard: SingleInstanceGuard = SingleInstanceGuard()
+        lock_name = "ClassWidgets2.lock"
+        dev_options = get_dev_launch_options()
+        if dev_options.plugin_dirs or dev_options.work_dir is not None:
+            digest = hashlib.sha1(str(WORK_PATH).encode("utf-8")).hexdigest()[:12]
+            lock_name = f"ClassWidgets2-dev-{digest}.lock"
+        self.instance_guard: SingleInstanceGuard = SingleInstanceGuard(lock_name=lock_name)
         self.multi_instances = not self.instance_guard.try_acquire()
 
         if self.multi_instances:

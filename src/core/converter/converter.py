@@ -4,10 +4,11 @@ from pydantic import BaseModel
 
 from src.core.schedule.model import ScheduleData
 
-from . import cses, cw1, cw2, ics
+from . import classisland, cses, cw1, cw2, ics
 from .common import DUMPERS, LOADERS, auto_map
 
 FORMATS = {
+    "classisland": classisland, # class is land...
     "cw1": cw1,
     "cw2": cw2,
     "cses": cses,

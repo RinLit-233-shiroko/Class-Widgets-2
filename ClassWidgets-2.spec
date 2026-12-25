@@ -20,14 +20,16 @@ stdlib_dir = sysconfig.get_path('stdlib')
 stdlib_modules = set()
 
 # 忽略环境内部的三方库、缓存和测试文件夹
+# antigravity/this 是标准库彩蛋，收集时会打开浏览器或输出无关内容。
 ignored_names = {
     'site-packages', 'dist-packages', 'test', 'tests', 
-    '__pycache__', 'idlelib', 'turtledemo'
+    '__pycache__', 'idlelib', 'turtledemo', 'antigravity', 'this'
 }
 
 if stdlib_dir and os.path.exists(stdlib_dir):
     for item in os.listdir(stdlib_dir):
-        if item in ignored_names:
+        module_name = item[:-3] if item.endswith('.py') else item
+        if item in ignored_names or module_name in ignored_names:
             continue
         full_path = os.path.join(stdlib_dir, item)
         # 包目录（含有 __init__.py）
@@ -59,21 +61,45 @@ base_hiddenimports = [
     'winsound',
 ]
 
+# 动态收集 pynput 后端模块（_win32 / _darwin / _xorg 等均为按平台动态导入）
+try:
+    pynput_hiddenimports = collect_submodules('pynput')
+except Exception:
+    pynput_hiddenimports = []
+
 # 合并去重
-combined_hiddenimports = list(set(base_hiddenimports) | all_stdlib_imports)
+combined_hiddenimports = list(
+    set(base_hiddenimports) | all_stdlib_imports | set(pynput_hiddenimports)
+)
 # ===============================================================
+
+# Linux Wayland layer-shell helper built from native/wayland-layer-shell.
+binaries = []
+datas = [
+    ('src/qml', 'src/qml'),
+    ('src/plugins', 'src/plugins'),
+    ('src/themes', 'src/themes'),
+    ('assets', 'assets'),
+    ('LICENSE', '.'),
+]
+if sys.platform.startswith('linux'):
+    layer_shell_library = Path('src/core/windows/native/libcw2layershell.so')
+    if not layer_shell_library.is_file():
+        raise SystemExit(
+            'Missing src/core/windows/native/libcw2layershell.so; '
+            'run scripts/build_wayland_layer_shell.sh before packaging on Linux'
+        )
+    binaries.append((str(layer_shell_library), 'src/core/windows/native'))
+    datas.extend([
+        ('native/wayland-layer-shell/README.md', 'native/wayland-layer-shell'),
+        ('native/wayland-layer-shell/LICENSES', 'native/wayland-layer-shell/LICENSES'),
+    ])
 
 a = Analysis(
     ['src/app.py'],
     pathex=['.'],
-    binaries=[],
-    datas=[
-        ('src/qml', 'src/qml'),
-        ('src/plugins', 'src/plugins'),
-        ('src/themes', 'src/themes'),
-        ('assets', 'assets'),
-        ('LICENSE', '.'),
-    ],
+    binaries=binaries,
+    datas=datas,
     hiddenimports=combined_hiddenimports,
     hookspath=[],
     hooksconfig={},

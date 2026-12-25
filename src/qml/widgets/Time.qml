@@ -63,19 +63,22 @@ Widget {
             value: dateTime.second || "00"
         }
 
-        Timer {
-            interval: 500
-            running: true
-            repeat: true
-            onTriggered: {
-                dateTime = backend.getDateTime()
+    }
+
+    Connections {
+        target: AppCentral.scheduleRuntime
+        function onUpdated() {
+            if (backend) {
+                root.dateTime = backend.getDateTime()
             }
         }
     }
 
     Component.onCompleted: {
         Qt.callLater(function() {
-            dateTime = backend.getDateTime()
+            if (backend) {
+                dateTime = backend.getDateTime()
+            }
         })
     }
 }

@@ -1,6 +1,8 @@
 from collections import defaultdict
+from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from PySide6.QtCore import QLocale
 from PySide6.QtWidgets import QApplication
 
@@ -13,10 +15,31 @@ from src.core.schedule.model import (
     Timeline,
     Timetable,
     WeekType,
+    normalize_week_rule,
 )
 from src.core.utils import generate_id, get_random_subject_color
 
 from .common import build_meta, fill_short_breaks, to_cw_time
+
+_WEEKDAY_ALIASES = {
+    "mon": 1,
+    "monday": 1,
+    "tue": 2,
+    "tues": 2,
+    "tuesday": 2,
+    "wed": 3,
+    "wednesday": 3,
+    "thu": 4,
+    "thur": 4,
+    "thurs": 4,
+    "thursday": 4,
+    "fri": 5,
+    "friday": 5,
+    "sat": 6,
+    "saturday": 6,
+    "sun": 7,
+    "sunday": 7,
+}
 
 
 class CSESClass(BaseModel):
@@ -29,11 +52,46 @@ class CSESClass(BaseModel):
 
 class CSESSchedule(BaseModel):
     name: str = ""
-    enable_day: int | None = None
-    weeks: str = "all"
+    enable_day: int | None = Field(default=None, ge=1, le=7)
+    weeks: Literal["all", "odd", "even"] = "all"
     classes: list[CSESClass] = Field(default_factory=list)
 
     model_config = ConfigDict(extra="allow")
+
+    @field_validator("enable_day", mode="before")
+    @classmethod
+    def _normalize_enable_day(cls, value):
+        if isinstance(value, str):
+            text = value.strip().lower()
+            if text in _WEEKDAY_ALIASES:
+                return _WEEKDAY_ALIASES[text]
+            if text.isdigit():
+                return int(text)
+        return value
+
+    @field_validator("classes", mode="before")
+    @classmethod
+    def _flatten_classes(cls, value):
+        if not isinstance(value, (list, tuple)):
+            return value
+
+        def flatten(items):
+            result = []
+            for item in items:
+                if isinstance(item, (list, tuple)):
+                    result.extend(flatten(item))
+                else:
+                    result.append(item)
+            return result
+
+        return flatten(value)
+
+    @field_validator("weeks", mode="before")
+    @classmethod
+    def _normalize_weeks(cls, value):
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
 
 
 class CSESSubject(BaseModel):
@@ -52,6 +110,21 @@ class CSESDocument(BaseModel):
 
     model_config = ConfigDict(extra="allow")
 
+    @model_validator(mode="before")
+    @classmethod
+    def _check_version(cls, data):
+        if isinstance(data, dict):
+            version = data.get("version")
+            if isinstance(version, int) and not isinstance(version, bool):
+                if version == 2:
+                    raise ValueError(
+                        "CSES v2 is still a draft and is not supported; "
+                        "only CSES v1 is supported"
+                    )
+                if version != __CSES_SCHEMA_VERSION__:
+                    raise ValueError(f"CSES schema version not supported: {version}")
+        return data
+
 
 def to_schedule(document: CSESDocument) -> ScheduleData:
     if document.version != __CSES_SCHEMA_VERSION__:
@@ -60,14 +133,17 @@ def to_schedule(document: CSESDocument) -> ScheduleData:
     subjects: list[Subject] = []
     subject_id_map: dict[str, str] = {}
     for item in document.subjects:
+        subject_name = item.name.strip()
+        if not subject_name or subject_name in subject_id_map:
+            continue
         subject_id = generate_id("subj")
-        subject_id_map[item.name] = subject_id
+        subject_id_map[subject_name] = subject_id
         subjects.append(
             Subject(
                 id=subject_id,
                 icon="ic_fluent_book_20_regular",
                 color=get_random_subject_color(),
-                name=item.name,
+                name=subject_name,
                 simplifiedName=item.simplified_name,
                 teacher=item.teacher,
                 location=item.room,
@@ -106,32 +182,30 @@ def to_schedule(document: CSESDocument) -> ScheduleData:
                 weeks = WeekType.ALL
 
         if weeks == WeekType.ALL:
-            skeleton = [entry.model_copy(deep=True) for entry in entries]
-            slot_ids = {}
-            for entry in skeleton:
+            skeleton: list[Entry] = []
+            for entry in entries:
+                slot = entry.model_copy(deep=True)
                 if entry.type == EntryType.CLASS:
-                    slot_ids[(entry.startTime, entry.endTime)] = entry.id
-                    entry.subjectId = None
-                    entry.title = None
+                    slot.subjectId = None
+                    if entry.subjectId:
+                        slot.title = None
+                    overrides.append(
+                        Timetable(
+                            id=generate_id("override"),
+                            entryId=slot.id,
+                            dayOfWeek=[schedule.enable_day],
+                            weeks=WeekType.ALL,
+                            subjectId=entry.subjectId,
+                            title=entry.title,
+                        )
+                    )
+                skeleton.append(slot)
             days.append(
                 Timeline(
                     id=generate_id("day"), entries=skeleton,
                     dayOfWeek=[schedule.enable_day], weeks=WeekType.ALL,
                 )
             )
-            for entry in entries:
-                if entry.type != EntryType.CLASS:
-                    continue
-                overrides.append(
-                    Timetable(
-                        id=generate_id("override"),
-                        entryId=slot_ids[(entry.startTime, entry.endTime)],
-                        dayOfWeek=[schedule.enable_day],
-                        weeks=WeekType.ALL,
-                        subjectId=entry.subjectId,
-                        title=entry.title,
-                    )
-                )
         else:
             days.append(
                 Timeline(
@@ -143,36 +217,38 @@ def to_schedule(document: CSESDocument) -> ScheduleData:
     # Fold odd/even classes into an all-week skeleton when they use the same
     # slot.  A slot that exists only in one parity remains a direct entry in
     # its parity-specific Timeline, avoiding an empty placeholder every week.
-    all_days = {
-        day.dayOfWeek[0]: day for day in days
-        if day.weeks == WeekType.ALL and day.dayOfWeek
-    }
+    all_days: dict[int, list[Timeline]] = defaultdict(list)
+    for day in days:
+        if day.weeks == WeekType.ALL and day.dayOfWeek:
+            all_days[day.dayOfWeek[0]].append(day)
     retained: list[Timeline] = []
     for day in days:
         if day.weeks not in (WeekType.ODD, WeekType.EVEN) or not day.dayOfWeek:
             retained.append(day)
             continue
-        base = all_days.get(day.dayOfWeek[0])
-        if not base:
+        bases = all_days.get(day.dayOfWeek[0])
+        if not bases:
             retained.append(day)
             continue
-        slots = {
-            (entry.startTime, entry.endTime): entry.id
-            for entry in base.entries if entry.type == EntryType.CLASS
-        }
+        slots: dict[tuple[str, str], list[str]] = defaultdict(list)
+        for base in bases:
+            for entry in base.entries:
+                if entry.type == EntryType.CLASS:
+                    slots[(entry.startTime, entry.endTime)].append(entry.id)
         remaining = []
         for entry in day.entries:
             slot = (entry.startTime, entry.endTime)
             if entry.type != EntryType.CLASS or slot not in slots:
                 remaining.append(entry)
                 continue
-            overrides.append(
-                Timetable(
-                    id=generate_id("override"), entryId=slots[slot],
-                    dayOfWeek=day.dayOfWeek, weeks=day.weeks,
-                    subjectId=entry.subjectId, title=entry.title,
+            for entry_id in slots[slot]:
+                overrides.append(
+                    Timetable(
+                        id=generate_id("override"), entryId=entry_id,
+                        dayOfWeek=day.dayOfWeek, weeks=day.weeks,
+                        subjectId=entry.subjectId, title=entry.title,
+                    )
                 )
-            )
         if any(entry.type == EntryType.CLASS for entry in remaining):
             day.entries = remaining
             retained.append(day)
@@ -187,20 +263,32 @@ def to_schedule(document: CSESDocument) -> ScheduleData:
 
 
 def _convert_weeks_to_cses(weeks, max_week_cycle: int | None = None) -> str:
-    if isinstance(weeks, WeekType):
-        return weeks.value
-    if isinstance(weeks, int) and max_week_cycle == 2:
-        if weeks == 1:
+    rule = normalize_week_rule(weeks)
+    if rule is None or rule == WeekType.ALL:
+        return "all"
+    if rule == WeekType.ODD:
+        return "odd"
+    if rule == WeekType.EVEN:
+        return "even"
+    if isinstance(rule, int) and max_week_cycle == 2:
+        if rule == 1:
             return "odd"
-        if weeks == 2:
+        if rule == 2:
             return "even"
-    return "all"
+    raise ValueError(
+        f"CSES cannot represent week rule {weeks!r}; "
+        "only all, odd, and even are supported"
+    )
 
 
 def _to_cses_time(time_str: str) -> str:
     if not time_str:
         raise ValueError(f"Get error type of time: {type(time_str)}; value: {time_str}")
-    return f"{time_str}:00"
+    try:
+        parsed = datetime.strptime(time_str, "%H:%M:%S")
+    except ValueError:
+        parsed = datetime.strptime(time_str, "%H:%M")
+    return parsed.strftime("%H:%M:%S")
 
 
 def _get_localized_day_name(dow: int) -> str:
@@ -219,13 +307,19 @@ def _get_localized_week_label(week_str: str) -> str:
 
 
 def _ov_weeks_to_keys(ov_weeks, max_week_cycle: int) -> list[str]:
-    if ov_weeks is None:
+    rule = normalize_week_rule(ov_weeks)
+    if rule is None or rule == WeekType.ALL:
         return ["all"]
-    if isinstance(ov_weeks, WeekType):
-        return [ov_weeks.value]
-    if isinstance(ov_weeks, int) and max_week_cycle == 2:
-        return ["odd"] if ov_weeks == 1 else ["even"]
-    return ["all"]
+    if rule == WeekType.ODD:
+        return ["odd"]
+    if rule == WeekType.EVEN:
+        return ["even"]
+    if isinstance(rule, int) and max_week_cycle == 2:
+        return ["odd"] if rule == 1 else ["even"]
+    raise ValueError(
+        f"CSES cannot represent week rule {ov_weeks!r}; "
+        "only all, odd, and even are supported"
+    )
 
 
 def from_schedule(schedule: ScheduleData) -> CSESDocument:
@@ -233,7 +327,9 @@ def from_schedule(schedule: ScheduleData) -> CSESDocument:
     override_map = defaultdict(list)
 
     for override in schedule.overrides:
-        dows = override.dayOfWeek or [0]
+        dows = override.dayOfWeek or list(range(1, 8))
+        if any(dow not in range(1, 8) for dow in dows):
+            raise ValueError(f"Invalid dayOfWeek for CSES export: {dows!r}")
         keys = _ov_weeks_to_keys(override.weeks, schedule.meta.maxWeekCycle)
         for dow in dows:
             for key in keys:
@@ -241,7 +337,25 @@ def from_schedule(schedule: ScheduleData) -> CSESDocument:
 
     output_schedules: list[CSESSchedule] = []
     for day in schedule.days:
-        day_dows = day.dayOfWeek or [0]
+        day_dows = day.dayOfWeek or []
+        has_classes = any(
+            entry.type == EntryType.CLASS for entry in day.entries
+        )
+        if day.date:
+            if has_classes:
+                raise ValueError(
+                    f"CSES cannot represent date-specific timeline {day.id} "
+                    f"({day.date})"
+                )
+            continue
+        if not day_dows:
+            if has_classes:
+                raise ValueError(
+                    f"CSES cannot represent timeline {day.id} without dayOfWeek"
+                )
+            continue
+        if any(dow not in range(1, 8) for dow in day_dows):
+            raise ValueError(f"Invalid dayOfWeek for CSES export: {day_dows!r}")
         day_weeks_str = _convert_weeks_to_cses(
             day.weeks, schedule.meta.maxWeekCycle
         )
@@ -265,8 +379,11 @@ def from_schedule(schedule: ScheduleData) -> CSESDocument:
                     }
                 )
 
-            has_per_week_override = bool(
-                ((dow, "odd") in override_map) or ((dow, "even") in override_map)
+            entry_ids = {item["entry_id"] for item in base_classes}
+            has_per_week_override = any(
+                override.entryId in entry_ids
+                for key in ("odd", "even")
+                for override in override_map.get((dow, key), [])
             )
             if day_weeks_str in ("odd", "even"):
                 week_candidates = [day_weeks_str]

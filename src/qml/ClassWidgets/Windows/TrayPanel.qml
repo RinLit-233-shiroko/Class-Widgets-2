@@ -17,6 +17,21 @@ Window {
     minimizeVisible: false
     maximizeVisible: false
 
+    // Linux 上托盘面板应当作为弹出窗口浮动显示：X11 下绕过窗口管理器避免被平铺；
+    // Wayland（如 niri）会将固定尺寸的窗口自动浮出。其他平台保持原有行为。
+    readonly property bool linuxWaylandFloating: Qt.platform.os === "linux"
+        && Qt.platform.pluginName === "wayland"
+    maximumWidth: linuxWaylandFloating ? 375 : 16777215
+    maximumHeight: linuxWaylandFloating ? (AppCentral.safeMode ? 540 : 475) : 16777215
+    flags: {
+        if (Qt.platform.os !== "linux")
+            return Qt.Window
+        let result = Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
+        if (Qt.platform.pluginName !== "wayland")
+            result |= Qt.X11BypassWindowManagerHint
+        return result
+    }
+
     onActiveChanged: {
         if (!active && Qt.application.active !== true) {
             hide()
@@ -101,7 +116,7 @@ Window {
                 orientation: ListView.Horizontal
                 model: AppCentral.scheduleManager.schedules()
 
-                delegate: ScheduleClip {
+                delegate: ScheduleCard {
                     width: 200
                     filename: modelData.name
                     selected: AppCentral.scheduleManager.currentScheduleName === modelData.name
