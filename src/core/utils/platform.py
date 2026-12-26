@@ -40,6 +40,7 @@ class PlatformIntegration:
 
     def initialize(self) -> None:
         self._initialize_app_icon()
+        self._initialize_linux_desktop_id()
         self._initialize_windows_appid()
 
     def _initialize_app_icon(self) -> None:
@@ -48,6 +49,14 @@ class PlatformIntegration:
 
         filename = "logo.ico" if sys.platform == "win32" else "logo.png"
         self.app.setWindowIcon(QIcon(str(ASSETS_PATH / "images" / filename)))
+
+    def _initialize_linux_desktop_id(self) -> None:
+        if not sys.platform.startswith("linux"):
+            return
+
+        # Keep Qt's Wayland app_id / desktop file name aligned with the
+        # installed desktop entry and the D-Bus desktop-entry notification hint.
+        self.app.setDesktopFileName("cn.rinlit.classwidgets")
 
     @staticmethod
     def _initialize_windows_appid() -> None:

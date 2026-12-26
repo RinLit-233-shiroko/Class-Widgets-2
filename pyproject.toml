@@ -24,7 +24,8 @@ dependencies = [
   "recurring-ical-events~=3.8.2",
   "tzdata~=2026.4",
   "platformdirs",
-  "pynput~=1.8.2"
+  "pynput~=1.8.2",
+  "jeepney~=0.9.0; sys_platform == 'linux'"
 ]
 description = "Class Widgets 2, The Next Class Schedule."
 dynamic = ["version"]

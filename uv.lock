@@ -96,6 +96,7 @@ name = "classwidgets-2"
 source = { editable = "." }
 dependencies = [
     { name = "icalendar" },
+    { name = "jeepney", marker = "sys_platform == 'linux'" },
     { name = "loguru" },
     { name = "markdown-it-py" },
     { name = "packaging" },
@@ -118,12 +119,13 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "icalendar", specifier = "~=7.3.0" },
+    { name = "jeepney", marker = "sys_platform == 'linux'", specifier = "~=0.9.0" },
     { name = "loguru" },
     { name = "markdown-it-py", specifier = "~=4.2.0" },
     { name = "packaging" },
     { name = "platformdirs" },
     { name = "pydantic" },
-    { name = "pynput" },
+    { name = "pynput", specifier = "~=1.8.2" },
     { name = "pyside6", specifier = "~=6.10.3" },
     { name = "pyyaml" },
     { name = "recurring-ical-events", specifier = "~=3.8.2" },
@@ -216,6 +218,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3abb2c0813953f7aec26d33b7a8960ed760e65ff29fa/idna-3.20.tar.gz", hash = "sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44", size = 216463, upload-time = "2026-09-17T14:11:04.752Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl", hash = "sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c", size = 69583, upload-time = "2026-09-17T14:11:03.168Z" },
+]
+
+[[package]]
+name = "jeepney"
+version = "0.9.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/6f/357efd7602486741aa73ffc0617fb310a29b588ed0fd69c2399acbb85b0c/jeepney-0.9.0.tar.gz", hash = "sha256:cf0e9e845622b81e4a28df94c40345400256ec608d0e55bb8a3feaa9163f5732", size = 106758, upload-time = "2025-02-27T18:51:01.684Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/a3/e137168c9c44d18eff0376253da9f1e9234d0239e0ee230d2fee6cea8e55/jeepney-0.9.0-py3-none-any.whl", hash = "sha256:97e5714520c16fc0a45695e5365a2e11b81ea79bba796e26f9f1d178cb182683", size = 49010, upload-time = "2025-02-27T18:51:00.104Z" },
 ]
 
 [[package]]
