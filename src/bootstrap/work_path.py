@@ -24,7 +24,7 @@ def resolve_work_path(
     if override:
         return Path(override).expanduser().absolute()
     if version == LEGACY_WORK_LAYOUT_VERSION:
-        return resource_path
+        return install_path
     if (install_path / "PORTABLE").is_file():
         return install_path / "data"
     return user_work_path
