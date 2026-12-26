@@ -23,7 +23,6 @@ from src.bootstrap import (
     get_dev_launch_options,
     get_x11_compat_report,
     is_x11_compat_active,
-    is_x11_compat_notice_pending,
     was_x11_compat_auto_enabled,
 )
 from src.core import CONFIGS_PATH, QML_PATH
@@ -330,18 +329,9 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             return
         if not is_x11_compat_active():
             return
-        if not (
-            was_x11_compat_auto_enabled()
-            or is_x11_compat_notice_pending()
-            or bool(getattr(self.configs.preferences, "x11_compat_notice_pending", False))
-        ):
+        if not was_x11_compat_auto_enabled():
             return
         QTimer.singleShot(0, self.window_manager.open_x11_compat_notice)
-
-    def dismiss_x11_compat_notice(self) -> None:
-        if getattr(self.configs.preferences, "x11_compat_notice_pending", False):
-            self.configs.preferences.x11_compat_notice_pending = False
-            self.configs.save(silent=True)
 
     def _show_startup_swap_restore_prompt(self) -> None:
         self._startup_swap_restore_scheduled = False
@@ -386,7 +376,6 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             logger.info("Dev mode: tutorial_completed and debug_mode defaulted to True")
         if was_x11_compat_auto_enabled():
             self.configs.preferences.x11_compat_mode = True
-            self.configs.preferences.x11_compat_notice_pending = True
             self.configs.save(silent=True)
 
     def _load_class_swap(self) -> None:

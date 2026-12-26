@@ -132,7 +132,6 @@ FluentPage {
                     if (Configs.data.preferences.x11_compat_mode === checked)
                         return
                     Configs.set("preferences.x11_compat_mode", checked)
-                    Configs.set("preferences.x11_compat_notice_pending", false)
                     AppCentral.markRestartRequired()
                 }
                 Component.onCompleted: checked = Configs.data.preferences.x11_compat_mode === true

@@ -170,7 +170,6 @@ class AppWindowManager(QObject):
         self.open("x11_compat_notice")
 
     def close_x11_compat_notice(self) -> None:
-        self.central.dismiss_x11_compat_notice()
         self.release("x11_compat_notice")
 
     def open_single_instance_dialog(self) -> None:

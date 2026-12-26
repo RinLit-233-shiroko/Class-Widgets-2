@@ -19,17 +19,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
 
-from .work_path import resolve_work_path
-
 ACTIVE_ENV = "CW2_X11_COMPAT_ACTIVE"
 BACKUP_ENV = "CW2_X11_COMPAT_ENV_BACKUP"
-
-_DATA_DIR_NAME = "Class_Widgets_2"
 
 _report: list[tuple[str, str]] = []
 _x11_compat_active = False
 _x11_compat_auto_enabled = False
-_x11_compat_notice_pending = False
 _bootstrapped = False
 
 
@@ -48,53 +43,10 @@ def get_x11_compat_report() -> list[tuple[str, str]]:
     return list(_report)
 
 
-def _read_app_version() -> str:
-    try:
-        from src import __version__
-
-        return __version__
-    except Exception:
-        return ""
-
-
-def _resource_path() -> Path:
-    default = Path(__file__).resolve().parents[2]
-    return Path(getattr(sys, "_MEIPASS", default)).resolve()
-
-
-def _installation_path(resource_path: Path) -> Path:
-    if not getattr(sys, "frozen", False):
-        return resource_path
-    executable = Path(sys.executable).resolve()
-    if (
-        executable.parent.name == "MacOS"
-        and executable.parent.parent.name == "Contents"
-        and executable.parent.parent.parent.suffix == ".app"
-    ):
-        return executable.parent.parent.parent.parent
-    return executable.parent
-
-
-def _linux_user_work_path(env: Mapping[str, str]) -> Path:
-    xdg_data_home = env.get("XDG_DATA_HOME", "").strip()
-    if xdg_data_home and os.path.isabs(xdg_data_home):
-        base = Path(xdg_data_home)
-    else:
-        home = env.get("HOME", "").strip()
-        base = (Path(home) if home else Path.home()) / ".local" / "share"
-    return base / _DATA_DIR_NAME
-
-
 def get_config_file_path() -> Path:
-    resource = _resource_path()
-    install = _installation_path(resource)
-    work_path = resolve_work_path(
-        resource_path=resource,
-        install_path=install,
-        user_work_path=_linux_user_work_path(os.environ),
-        version=_read_app_version(),
-    )
-    return work_path / "configs" / "configs.json"
+    from .path import CONFIGS_PATH
+
+    return CONFIGS_PATH / "configs.json"
 
 
 def _read_stored_preferences(config_path: Path | None = None) -> dict[str, object]:
@@ -119,10 +71,6 @@ def read_x11_compat_setting(config_path: Path | None = None) -> bool | None:
     """Return the stored mode: True/False when chosen, None for auto/default."""
     value = _read_stored_preferences(config_path).get("x11_compat_mode")
     return value if isinstance(value, bool) else None
-
-
-def read_x11_compat_notice_pending(config_path: Path | None = None) -> bool:
-    return _read_stored_preferences(config_path).get("x11_compat_notice_pending") is True
 
 
 def detect_gnome_session(env: Mapping[str, str] | None = None) -> bool:
@@ -198,10 +146,6 @@ def is_x11_compat_active() -> bool:
 
 def was_x11_compat_auto_enabled() -> bool:
     return _bootstrapped and _x11_compat_auto_enabled
-
-
-def is_x11_compat_notice_pending() -> bool:
-    return _bootstrapped and _x11_compat_notice_pending
 
 
 def _unique_dirs(candidates: list[Path]) -> list[Path]:
@@ -606,18 +550,15 @@ def apply_x11_compat_bootstrap(config_path: Path | None = None) -> bool:
     Must be called after ``CW_WORK_PATH`` has been set by dev launch options and
     before any Qt module is imported or ``QApplication`` is constructed.
     """
-    global _x11_compat_active, _x11_compat_auto_enabled
-    global _x11_compat_notice_pending, _bootstrapped
+    global _x11_compat_active, _x11_compat_auto_enabled, _bootstrapped
 
     _report.clear()
     _bootstrapped = True
     _x11_compat_auto_enabled = False
-    _x11_compat_notice_pending = False
     _rollback_previous_injection()
 
     supported = detect_x11_compat_capability()
     setting = read_x11_compat_setting(config_path)
-    stored_notice_pending = read_x11_compat_notice_pending(config_path)
     auto_enable = supported and setting is None and detect_gnome_session()
     enabled = setting is True or auto_enable
     if not supported:
@@ -648,13 +589,11 @@ def apply_x11_compat_bootstrap(config_path: Path | None = None) -> bool:
         os.environ.pop(ACTIVE_ENV, None)
         _x11_compat_active = False
         _x11_compat_auto_enabled = False
-        _x11_compat_notice_pending = False
         _add_report("warning", f"Failed to apply X Compatible Mode: {error}")
         return False
 
     _x11_compat_active = True
     _x11_compat_auto_enabled = auto_enable
-    _x11_compat_notice_pending = auto_enable or stored_notice_pending
     if auto_enable:
         _add_report(
             "info",
