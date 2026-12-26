@@ -40,8 +40,8 @@ QQW.Window {
                 wrapMode: Text.WordWrap
                 text: qsTr(
                     "X Compatible Mode was enabled automatically because Class Widgets is running on GNOME Wayland.\n\n"
-                    + "Windows now run through XWayland so they can stay on top, and input method support "
-                    + "has been configured automatically.\n\n"
+                    + "Windows now run through XWayland so they can stay on top, and input method settings "
+                    + "are adjusted for XWayland.\n\n"
                     + "You can disable it in Settings > General."
                 )
             }

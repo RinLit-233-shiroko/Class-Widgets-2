@@ -123,7 +123,7 @@ FluentPage {
             Layout.fillWidth: true
             visible: UtilsBackend.x11CompatSupported
             title: qsTr("X Compatible Mode")
-            description: qsTr("Run Class Widgets through XWayland so windows can stay on top on GNOME Wayland. Enabled automatically on GNOME; input method support is configured automatically. Restart to apply.")
+            description: qsTr("Run Class Widgets through XWayland so windows can stay on top on GNOME Wayland. Enabled automatically on GNOME; input method settings are adjusted for XWayland. Restart to apply.")
             icon.name: "ic_fluent_desktop_20_regular"
 
             Switch {
@@ -132,6 +132,7 @@ FluentPage {
                     if (Configs.data.preferences.x11_compat_mode === checked)
                         return
                     Configs.set("preferences.x11_compat_mode", checked)
+                    Configs.set("preferences.x11_compat_notice_pending", false)
                     AppCentral.markRestartRequired()
                 }
                 Component.onCompleted: checked = Configs.data.preferences.x11_compat_mode === true

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Callable
 
-from PySide6.QtCore import QObject, QTimer, Slot
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
 from loguru import logger
 
 if TYPE_CHECKING:
@@ -10,6 +10,8 @@ if TYPE_CHECKING:
 
 
 class AppWindowManager(QObject):
+    windowClosed = Signal(str)
+
     def __init__(self, central: AppCentral) -> None:
         super().__init__(central)
         self.central = central
@@ -170,6 +172,7 @@ class AppWindowManager(QObject):
         self.open("x11_compat_notice")
 
     def close_x11_compat_notice(self) -> None:
+        self.central.dismiss_x11_compat_notice()
         self.release("x11_compat_notice")
 
     def open_single_instance_dialog(self) -> None:
@@ -267,6 +270,16 @@ class AppWindowManager(QObject):
             self._windows[name] = window
         return window
 
+    def is_open(self, name: str) -> bool:
+        window = self._windows.get(name)
+        root_window = getattr(window, "root_window", None)
+        if root_window is None:
+            return False
+        try:
+            return bool(root_window.isVisible())
+        except Exception:
+            return True
+
     def release(self, name: str) -> None:
         window = self._windows.pop(name, None)
         if not window:
@@ -278,6 +291,7 @@ class AppWindowManager(QObject):
 
         self._pending_releases.append(window)
         QTimer.singleShot(0, lambda managed_window=window: self._finish_release(managed_window))
+        self.windowClosed.emit(name)
 
     def _finish_release(self, window: Any) -> None:
         for index, pending_window in enumerate(self._pending_releases):

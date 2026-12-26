@@ -1,10 +1,11 @@
 """Pre-Qt bootstrap for the Linux "X Compatible Mode".
 
-The module intentionally uses only the standard library because it runs before
-Qt (and even before the rest of the application) is imported.  When enabled in
-a Wayland session that also provides an XWayland display, it forces Qt onto the
-``xcb`` platform and keeps the input-method environment compatible with
-XWayland.  Values injected into the environment are recorded so a later
+The module does not import Qt so it can run before Qt (and even before the rest
+of the application) is initialized. Configuration path resolution is imported
+lazily so the bootstrap keeps its import-time dependencies minimal. When
+enabled in a Wayland session that also provides an XWayland display, it forces
+Qt onto the ``xcb`` platform and keeps the input-method environment compatible
+with XWayland. Values injected into the environment are recorded so a later
 restart can roll them back before applying the new configuration.
 """
 
@@ -25,6 +26,7 @@ BACKUP_ENV = "CW2_X11_COMPAT_ENV_BACKUP"
 _report: list[tuple[str, str]] = []
 _x11_compat_active = False
 _x11_compat_auto_enabled = False
+_x11_compat_notice_pending = False
 _bootstrapped = False
 
 
@@ -63,14 +65,14 @@ def _read_stored_preferences(config_path: Path | None = None) -> dict[str, objec
     return preferences
 
 
-def read_x11_compat_mode(config_path: Path | None = None) -> bool:
-    return _read_stored_preferences(config_path).get("x11_compat_mode") is True
-
-
 def read_x11_compat_setting(config_path: Path | None = None) -> bool | None:
     """Return the stored mode: True/False when chosen, None for auto/default."""
     value = _read_stored_preferences(config_path).get("x11_compat_mode")
     return value if isinstance(value, bool) else None
+
+
+def read_x11_compat_notice_pending(config_path: Path | None = None) -> bool:
+    return _read_stored_preferences(config_path).get("x11_compat_notice_pending") is True
 
 
 def detect_gnome_session(env: Mapping[str, str] | None = None) -> bool:
@@ -102,29 +104,32 @@ def _x11_display_number(display: str) -> str | None:
     return number if number.isdigit() else None
 
 
+def _probe_unix_socket(address: str) -> bool:
+    probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    probe.settimeout(0.1)
+    try:
+        probe.connect(address)
+        return True
+    except OSError:
+        return False
+    finally:
+        probe.close()
+
+
 def _x11_display_available(env: Mapping[str, str]) -> bool:
     display = env.get("DISPLAY", "").strip()
     if not display:
         return False
     number = _x11_display_number(display)
     if number is None:
-        # Remote/TCP X11 display: assume it is reachable and let Qt connect.
-        return True
-    socket_path = Path(f"/tmp/.X11-unix/X{number}")
-    try:
-        if socket_path.exists():
-            return True
-    except OSError:
-        pass
-    probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    probe.settimeout(0.1)
-    try:
-        probe.connect(f"\0/tmp/.X11-unix/X{number}")
-        return True
-    except OSError:
+        # Only local XWayland displays are auto-detected. Remote/TCP displays
+        # should not cause the app to force xcb just because WAYLAND_DISPLAY is set.
         return False
-    finally:
-        probe.close()
+    # Probe both the filesystem socket and the Linux abstract socket namespace;
+    # merely checking that the socket file exists can be fooled by stale files.
+    return _probe_unix_socket(f"/tmp/.X11-unix/X{number}") or _probe_unix_socket(
+        f"\0/tmp/.X11-unix/X{number}"
+    )
 
 
 def detect_x11_compat_capability(env: Mapping[str, str] | None = None) -> bool:
@@ -146,6 +151,10 @@ def is_x11_compat_active() -> bool:
 
 def was_x11_compat_auto_enabled() -> bool:
     return _bootstrapped and _x11_compat_auto_enabled
+
+
+def is_x11_compat_notice_pending() -> bool:
+    return _bootstrapped and _x11_compat_notice_pending
 
 
 def _unique_dirs(candidates: list[Path]) -> list[Path]:
@@ -334,12 +343,20 @@ def _running_process_names() -> set[str]:
     return names
 
 
+def _strip_im_prefix(token: str) -> str:
+    token = token.strip()
+    for prefix in ("@im=", "im="):
+        if token.startswith(prefix):
+            return token[len(prefix):].strip()
+    return token
+
+
 def _ime_hints(env: Mapping[str, str]) -> set[str]:
     hints: set[str] = set()
     for key in ("QT_IM_MODULE", "QT_IM_MODULES", "GTK_IM_MODULE"):
         value = env.get(key, "").lower()
         for token in value.replace(":", ";").replace(",", ";").split(";"):
-            token = token.strip().lstrip("@im=")
+            token = _strip_im_prefix(token)
             if token.startswith("fcitx"):
                 hints.add("fcitx")
             elif token == "ibus":
@@ -424,16 +441,11 @@ def _choose_ime(
             )
         return None, None, "Fcitx is active but no compatible Qt input context plugin was found"
 
-    if "ibus" in available:
-        if bus_file is not None and not bus_is_fcitx:
+    if ibus_active:
+        if "ibus" in available:
             return "ibus", bus_file, "IBus is active; selected the IBus Qt input context"
-        reason = "IBus is active; selected the IBus Qt input context" if ibus_active else "selected the default IBus Qt input context"
-        return "ibus", bus_file, reason
-    if "fcitx5" in available:
-        return "fcitx5", None, "selected the Fcitx5 Qt input context"
-    if "fcitx" in available:
-        return "fcitx", None, "selected the Fcitx Qt input context"
-    return None, None, "no compatible Qt input context plugin was found"
+        return None, None, "IBus is active but the IBus Qt input context plugin was not found"
+    return None, None, "no active input method was detected; keeping the system default"
 
 
 def _set_env(backup: dict[str, str | None], key: str, value: str | None) -> None:
@@ -550,15 +562,18 @@ def apply_x11_compat_bootstrap(config_path: Path | None = None) -> bool:
     Must be called after ``CW_WORK_PATH`` has been set by dev launch options and
     before any Qt module is imported or ``QApplication`` is constructed.
     """
-    global _x11_compat_active, _x11_compat_auto_enabled, _bootstrapped
+    global _x11_compat_active, _x11_compat_auto_enabled
+    global _x11_compat_notice_pending, _bootstrapped
 
     _report.clear()
     _bootstrapped = True
     _x11_compat_auto_enabled = False
+    _x11_compat_notice_pending = False
     _rollback_previous_injection()
 
     supported = detect_x11_compat_capability()
     setting = read_x11_compat_setting(config_path)
+    stored_notice_pending = read_x11_compat_notice_pending(config_path)
     auto_enable = supported and setting is None and detect_gnome_session()
     enabled = setting is True or auto_enable
     if not supported:
@@ -589,11 +604,13 @@ def apply_x11_compat_bootstrap(config_path: Path | None = None) -> bool:
         os.environ.pop(ACTIVE_ENV, None)
         _x11_compat_active = False
         _x11_compat_auto_enabled = False
+        _x11_compat_notice_pending = False
         _add_report("warning", f"Failed to apply X Compatible Mode: {error}")
         return False
 
     _x11_compat_active = True
     _x11_compat_auto_enabled = auto_enable
+    _x11_compat_notice_pending = auto_enable or stored_notice_pending
     if auto_enable:
         _add_report(
             "info",
