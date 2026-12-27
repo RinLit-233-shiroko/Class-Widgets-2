@@ -393,7 +393,7 @@ def _normalize_requested_ime_key(key: str, available: set[str]) -> str | None:
     if key == "ibus":
         return "ibus" if "ibus" in available else None
     if key in ("compose", "xim"):
-        return "compose" if "compose" in available or not available else None
+        return "compose" if "compose" in available else None
     if key in available:
         return key
     return None
@@ -427,17 +427,17 @@ def _choose_ime(
             return "fcitx5", None, "Fcitx5 is active; selected the Fcitx5 Qt input context"
         if "fcitx" in available:
             return "fcitx", None, "Fcitx is active; selected the Fcitx Qt input context"
-        if "ibus" in available:
-            if bus_file is not None and bus_is_fcitx:
-                return (
-                    "ibus",
-                    bus_file,
-                    "Fcitx is active but no Fcitx Qt plugin is bundled; using its IBus-compatible bus",
-                )
+        if "ibus" in available and bus_file is not None and bus_is_fcitx:
             return (
                 "ibus",
                 bus_file,
-                "Fcitx is active but no Fcitx Qt plugin is bundled; trying the IBus Qt input context",
+                "Fcitx is active but no Fcitx Qt plugin is bundled; using its IBus-compatible bus",
+            )
+        if bus_file is not None and bus_is_fcitx:
+            return (
+                None,
+                None,
+                "Fcitx is active and exposes an IBus-compatible bus, but the IBus Qt input context plugin was not found",
             )
         return None, None, "Fcitx is active but no compatible Qt input context plugin was found"
 
@@ -510,11 +510,7 @@ def _sanitize_wayland_qt_modules(backup: dict[str, str | None]) -> None:
 def _configure_input_method(backup: dict[str, str | None]) -> None:
     available = _available_ime_keys()
     if not available:
-        _add_report(
-            "warning",
-            "No Qt platform input context plugins were detected; assuming the bundled IBus plugin",
-        )
-        available = {"ibus", "compose", "xim"}
+        _add_report("warning", "No Qt platform input context plugins were detected")
     processes = _running_process_names()
     bus_file = _find_valid_ibus_bus_file(os.environ)
     chosen, chosen_bus, reason = _choose_ime(os.environ, available, processes, bus_file)
