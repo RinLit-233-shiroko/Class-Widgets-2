@@ -3,12 +3,14 @@
 from PySide6.QtCore import QObject, Slot
 
 from src.bootstrap.path import (
+    APP_DIR_NAME,
     ASSETS_PATH,
     BUILTIN_PLUGINS_PATH,
     CACHE_PATH,
     CONFIGS_PATH,
     CUSTOM_AUDIO_PATH,
     CW_PATH,
+    DATA_PATH,
     DEFAULT_THEME,
     EXAMPLES_PATH,
     INSTALL_PATH,
@@ -23,10 +25,13 @@ from src.bootstrap.path import (
     ROOT_PATH,
     SCHEDULES_PATH,
     SRC_PATH,
+    STATE_PATH,
     TEMP_PATH,
     THEMES_PATH,
-    USER_WORK_PATH,
     USE_LEGACY_WORK_LAYOUT,
+    USE_PORTABLE_LAYOUT,
+    USE_XDG_LAYOUT,
+    USER_WORK_PATH,
     WORK_PATH,
     WORK_PATH_OVERRIDDEN,
 )
