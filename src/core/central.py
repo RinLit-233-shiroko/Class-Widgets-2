@@ -19,7 +19,13 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication
 
-from src.bootstrap import get_dev_launch_options
+from src.bootstrap import (
+    get_dev_launch_options,
+    get_x11_compat_report,
+    is_x11_compat_active,
+    is_x11_compat_notice_pending,
+    was_x11_compat_auto_enabled,
+)
 from src.core import CONFIGS_PATH, QML_PATH
 from src.core.crash import CrashHandler, CrashReport, PluginRecord
 from src.core.storage.directories import LOGS_PATH, SCHEDULES_PATH, PathManager
@@ -112,6 +118,8 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         self._started_at = time.monotonic()
         self._startup_swap_restore_pending: bool = False
         self._startup_swap_restore_scheduled: bool = False
+        self._startup_prompt_queue: list[str] = []
+        self._startup_prompt_active: str | None = None
         self._cleanup_started = False
         self._restart_requested = False
         self._restart_required = False  # 是否有待应用的重启（UI 提示用）
@@ -130,6 +138,9 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         self._initialize_utils()
         self._initialize_ui_components()
         self.app_instance.aboutToQuit.connect(self.cleanup)
+        for level, message in get_x11_compat_report():
+            log_method = getattr(logger, level, logger.info)
+            log_method(message)
         logger.info("AppCentral initialization completed")
 
     @classmethod
@@ -153,6 +164,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         self.widgets_model: WidgetListModel = WidgetListModel(self)
         self.tray_icon: TrayIcon | None = None
         self.window_manager: AppWindowManager = AppWindowManager(self)
+        self.window_manager.windowClosed.connect(self._on_window_closed)
         self.wake_controller: WakeController = WakeController(
             self.configs,
             lambda: getattr(self, "widgets_window", None),
@@ -300,6 +312,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         self.initialized.emit()
         logger.info("Initialization completed.")
         self._schedule_startup_swap_restore_prompt()
+        self._schedule_x11_compat_notice()
 
     @Slot()
     def _schedule_startup_swap_restore_prompt(self) -> None:
@@ -312,18 +325,75 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             return
 
         self._startup_swap_restore_scheduled = True
-        QTimer.singleShot(0, self._show_startup_swap_restore_prompt)
+        self._enqueue_startup_prompt("class_swap_restore")
 
-    def _show_startup_swap_restore_prompt(self) -> None:
-        self._startup_swap_restore_scheduled = False
+    @Slot()
+    def _schedule_x11_compat_notice(self) -> None:
+        if self._startup_state is not StartupState.RUNNING:
+            return
+        if not self._should_show_x11_compat_notice():
+            return
+        self._enqueue_startup_prompt("x11_compat_notice")
+
+    def _should_show_x11_compat_notice(self) -> bool:
+        if not is_x11_compat_active():
+            return False
+        return (
+            was_x11_compat_auto_enabled()
+            or is_x11_compat_notice_pending()
+            or bool(getattr(self.configs.preferences, "x11_compat_notice_pending", False))
+        )
+
+    def _enqueue_startup_prompt(self, name: str) -> None:
+        if name == self._startup_prompt_active or name in self._startup_prompt_queue:
+            return
+        self._startup_prompt_queue.append(name)
+        self._drain_startup_prompts()
+
+    def _drain_startup_prompts(self) -> None:
         if (
             self._startup_state is not StartupState.RUNNING
-            or not self._startup_swap_restore_pending
+            or self._cleanup_started
+            or self._startup_prompt_active is not None
         ):
             return
+        if self.window_manager.is_open("whatsnew"):
+            return
 
-        logger.warning("Detected temporary class swaps for today on startup, prompting user for action")
-        self.window_manager.open_class_swap_restore()
+        while self._startup_prompt_queue:
+            name = self._startup_prompt_queue.pop(0)
+            if name == "class_swap_restore":
+                if not self._startup_swap_restore_pending:
+                    self._startup_swap_restore_scheduled = False
+                    continue
+                logger.warning("Detected temporary class swaps for today on startup, prompting user for action")
+                self.window_manager.open_class_swap_restore()
+            elif name == "x11_compat_notice":
+                if not self._should_show_x11_compat_notice():
+                    continue
+                self.window_manager.open_x11_compat_notice()
+            else:
+                continue
+
+            if not self.window_manager.is_open(name):
+                logger.error("Startup prompt '{}' did not open correctly", name)
+                continue
+            self._startup_prompt_active = name
+            return
+
+    def _on_window_closed(self, name: str) -> None:
+        if name == self._startup_prompt_active:
+            self._startup_prompt_active = None
+            if name == "class_swap_restore" and self._startup_swap_restore_pending:
+                self._startup_swap_restore_pending = False
+                self._startup_swap_restore_scheduled = False
+        if name in ("whatsnew", "class_swap_restore", "x11_compat_notice"):
+            QTimer.singleShot(0, self._drain_startup_prompts)
+
+    def dismiss_x11_compat_notice(self) -> None:
+        if getattr(self.configs.preferences, "x11_compat_notice_pending", False):
+            self.configs.preferences.x11_compat_notice_pending = False
+            self.configs.save(silent=True)
 
     @Slot(str)
     def reportThemeLoadFailure(self, source: str = "") -> None:
@@ -355,6 +425,16 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             self.configs.set_runtime_override("app.tutorial_completed", True)
             self.configs.set_runtime_override("app.debug_mode", True)
             logger.info("Dev mode: tutorial_completed and debug_mode defaulted to True")
+        if was_x11_compat_auto_enabled():
+            self.configs.preferences.x11_compat_mode = True
+            self.configs.preferences.x11_compat_notice_pending = True
+            self.configs.save(silent=True)
+        elif (
+            getattr(self.configs.preferences, "x11_compat_notice_pending", False)
+            and not getattr(self.configs.preferences, "x11_compat_mode", False)
+        ):
+            self.configs.preferences.x11_compat_notice_pending = False
+            self.configs.save(silent=True)
 
     def _load_class_swap(self) -> None:
         """加载换课记录，跨天时自动清理"""
@@ -437,6 +517,12 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         arguments = list(sys.argv[1:] if getattr(sys, "frozen", False) else sys.argv)
         if extra_argument and extra_argument not in arguments:
             arguments.append(extra_argument)
+        # The replacement process reads config before this process exits, so persist
+        # pending changes (including X Compatible Mode) before launching it.
+        try:
+            self.configs.save(silent=True)
+        except Exception:
+            logger.exception("Failed to save configuration before restart")
         # 崩溃后重启时 instance_guard 可能还不存在，必须容忍。
         guard = getattr(self, "instance_guard", None)
         if guard is not None:

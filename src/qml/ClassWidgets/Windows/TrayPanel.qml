@@ -21,6 +21,12 @@ Window {
     // Wayland（如 niri）会将固定尺寸的窗口自动浮出。其他平台保持原有行为。
     readonly property bool linuxWaylandFloating: Qt.platform.os === "linux"
         && Qt.platform.pluginName === "wayland"
+    // GNOME 顶栏属于原生 Wayland surface，指针悬停在托盘上时 XWayland 中的
+    // QCursor.pos() 会停留在上一次经过 X11/XWayland 窗口的位置，导致面板位置
+    // 不稳定。此时改为固定锚定在顶栏右侧下方，既稳定又紧邻托盘区域。
+    readonly property bool trayAnchoredToGnomePanel: Qt.platform.os === "linux"
+        && UtilsBackend.gnomeSession
+        && UtilsBackend.xwaylandSession
     maximumWidth: linuxWaylandFloating ? 375 : 16777215
     maximumHeight: linuxWaylandFloating ? (AppCentral.safeMode ? 540 : 475) : 16777215
     flags: {
@@ -205,19 +211,34 @@ Window {
         }
 
         function onTogglePanel(pos) {
-            const offsetY = 30
-            let x = pos.x - panel.width / 2
-            let y = pos.y + offsetY
+            const margin = 8
+            let x
+            let y
 
-            if (y + panel.height > panel.Screen.height) {
-                y = pos.y - panel.height - offsetY
-            }
-            if (y < 0) {
-                y = 0
+            if (panel.trayAnchoredToGnomePanel) {
+                const topInset = Math.max(0, Screen.height - Screen.desktopAvailableHeight)
+                x = Screen.virtualX + Screen.width - panel.width - margin
+                y = Screen.virtualY + topInset + margin
+            } else {
+                const offsetY = 30
+                x = pos.x - panel.width / 2
+                y = pos.y + offsetY
+
+                if (y + panel.height > Screen.virtualY + Screen.height) {
+                    y = pos.y - panel.height - offsetY
+                }
+                if (y < Screen.virtualY) {
+                    y = Screen.virtualY
+                }
+                const maxX = Screen.virtualX + Screen.width - panel.width
+                if (x > maxX)
+                    x = maxX
+                if (x < Screen.virtualX)
+                    x = Screen.virtualX
             }
 
-            panel.x = x
-            panel.y = y
+            panel.x = Math.round(x)
+            panel.y = Math.round(y)
             panel.visible = true
             panel.raise()
             panel.requestActivate()

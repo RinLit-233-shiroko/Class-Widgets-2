@@ -202,7 +202,7 @@ FluentPage {
                     text: {
                         switch (AppCentral.wake.hotkeyError) {
                             case "wayland":
-                                return qsTr("Wayland does not support global hotkeys. Please use tray click or switch to an X11 session.")
+                                return qsTr("Wayland does not support global hotkeys. Please use tray click, enable X Compatible Mode in General settings, or switch to an X11 session.")
                             case "missing_dependency":
                                 return qsTr("The pynput dependency is missing or cannot be loaded in this environment.")
                             case "invalid_hotkey":

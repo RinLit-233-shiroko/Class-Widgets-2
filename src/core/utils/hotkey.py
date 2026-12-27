@@ -303,8 +303,20 @@ def _to_pynput_hotkey(text: str) -> str | None:
 
 
 def _is_wayland_session() -> bool:
-    """pynput 在 Wayland 下无法捕获全局按键（只能收到 XWayland 窗口事件）。"""
+    """pynput 在原生 Wayland 下无法捕获全局按键；XWayland（xcb）下可正常使用。"""
     if platform.system() != "Linux":
+        return False
+    try:
+        from PySide6.QtGui import QGuiApplication
+
+        platform_name = QGuiApplication.platformName().strip().lower()
+    except Exception:
+        platform_name = ""
+    if platform_name:
+        return platform_name == "wayland"
+    # Pre-Qt fallback: honour an explicit xcb override, otherwise use session indicators.
+    qpa = os.environ.get("QT_QPA_PLATFORM", "").split(";", 1)[0].split(":", 1)[0]
+    if qpa.strip().lower() == "xcb":
         return False
     if os.environ.get("WAYLAND_DISPLAY"):
         return True
